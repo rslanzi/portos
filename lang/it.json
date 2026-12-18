@@ -138,5 +138,6 @@
     "When": "Quando",
     "Action": "Azione",
     "Subject identifier": "Identificativo oggetto",
-    "removed: unsafe file": "rimosso: file non sicuro"
+    "removed: unsafe file": "rimosso: file non sicuro",
+    "No tenant": "Senza tenant"
 }

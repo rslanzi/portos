@@ -26,6 +26,7 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Infolists\Components\ViewEntry;
 use App\Domain\Applications\Models\Application;
 use App\Domain\Tickets\Queries\OperatorTickets;
+use App\Domain\Customers\Models\CustomerAccount;
 use Filament\Infolists\Components\KeyValueEntry;
 use App\Filament\Resources\Tickets\Pages\ViewTicket;
 use App\Filament\Resources\Tickets\Pages\ListTickets;
@@ -94,6 +95,7 @@ final class TicketResource extends Resource
                     ->label(__('Product')),
 
                 TextColumn::make('account.name')
+                    ->formatStateUsing(fn (Ticket $record): string => $record->account->displayName())
                     ->label(__('Customer')),
 
                 TextColumn::make('state')
@@ -129,7 +131,8 @@ final class TicketResource extends Resource
                 SelectFilter::make('customer_account_id')
                     ->label(__('Customer'))
                     ->searchable()
-                    ->options(fn (): array => app(VisibleCustomerAccounts::class)->for(Operator::current())->pluck('name', 'id')->all()),
+                    ->options(fn (): array => app(VisibleCustomerAccounts::class)->for(Operator::current())->get()
+                        ->mapWithKeys(fn (CustomerAccount $account): array => [$account->id => $account->displayName()])->all()),
 
                 SelectFilter::make('category_id')
                     ->label(__('Category'))
@@ -211,6 +214,7 @@ final class TicketResource extends Resource
                 ->collapsible()
                 ->schema([
                     TextEntry::make('account.name')
+                        ->formatStateUsing(fn (Ticket $record): string => $record->account->displayName())
                         ->label(__('Customer')),
 
                     TextEntry::make('requester.name')

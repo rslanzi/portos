@@ -12,6 +12,7 @@ use App\Domain\Tickets\Models\TicketMessage;
 use App\Filament\Resources\Tickets\Pages\ViewTicket;
 use App\Filament\Resources\Tickets\Pages\ListTickets;
 use App\Domain\Tickets\Database\Factories\TicketFactory;
+use App\Filament\Resources\Customers\Pages\ListCustomerAccounts;
 
 beforeEach(function (): void {
     $this->saas = SaasClient::create();
@@ -39,4 +40,20 @@ it('says that an infected file was removed', function (): void {
     Livewire::test(ViewTicket::class, ['record' => $this->ticket->id])->assertSee('rimosso: file non sicuro');
     $this->getJson("/api/v1/tickets/{$this->ticket->id}/messages", $this->saas->headers('1'))
         ->assertOk()->assertJsonPath('data.0.attachments.0.removed', true)->assertJsonPath('data.0.attachments.0.downloadable', false);
+});
+
+it('names the account of a product without tenants in words', function (): void {
+    Livewire::test(ListTickets::class)->assertTableColumnFormattedStateSet('account.name', 'Senza tenant', $this->ticket);
+    Livewire::test(ViewTicket::class, ['record' => $this->ticket->id])->assertSee('Senza tenant');
+    Livewire::test(ListCustomerAccounts::class)->assertTableColumnFormattedStateSet('name', 'Senza tenant', $this->ticket->account);
+});
+
+it('offers to take charge only while it would change something', function (): void {
+    $view = fn () => Livewire::test(ViewTicket::class, ['record' => $this->ticket->id]);
+
+    $view()->assertActionVisible('takeCharge')->callAction('takeCharge');
+    $view()->assertActionHidden('takeCharge');
+
+    $this->actingAs(Operators::in($this->ticket->workspace_id));
+    $view()->assertActionVisible('takeCharge');
 });

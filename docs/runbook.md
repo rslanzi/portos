@@ -44,7 +44,7 @@ tar -xzf allegati.tar.gz -C storage/app
 
 Confrontare numero di tabelle, conteggi e `CHECKSUM TABLE`, poi puntare `DB_DATABASE` al database ripristinato.
 
-Verificato il 2026-12-18 in locale sul solo database (30 tabelle, conteggi e checksum identici). Allegati e backup cifrato non provati.
+Verificato il 2026-12-18 in locale sul solo database (30 tabelle, conteggi e checksum identici). Allegati provati il 2026-12-19: archivio estratto in una cartella vuota, file identici e coerenti con le righe del database. Backup cifrato e restore nell'ambiente di destinazione non provati.
 
 ## Monitoraggio
 

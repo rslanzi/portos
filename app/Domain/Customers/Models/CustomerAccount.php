@@ -37,6 +37,12 @@ final class CustomerAccount extends Model
         return $externalTenantId === null ? self::INSTALLATION_KEY : "tenant:{$externalTenantId}";
     }
 
+    /** An application without tenants has one technical account: its stored name means nothing to a reader. */
+    public function displayName(): string
+    {
+        return $this->external_tenant_id === null ? (string) __('No tenant') : $this->name;
+    }
+
     /** @return BelongsTo<Installation, $this> */
     public function installation(): BelongsTo
     {

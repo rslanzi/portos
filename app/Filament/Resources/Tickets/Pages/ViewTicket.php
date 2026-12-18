@@ -49,6 +49,7 @@ final class ViewTicket extends ViewRecord
     {
         return [
             $this->change('takeCharge', __('Take charge'))
+                ->visible(fn (): bool => $this->canBeTakenOn())
                 ->action(fn () => $this->run(fn () => app(TakeChargeAction::class)->execute($this->ticket()->id, Operator::current()->id))),
 
             $this->message('reply', __('Reply to customer'), MessageVisibility::Public)
@@ -113,6 +114,15 @@ final class ViewTicket extends ViewRecord
     }
 
     /** Every change needs the update ability and an open ticket. */
+    /** False once the operator already holds it and work has started, and on closed tickets. */
+    private function canBeTakenOn(): bool
+    {
+        $ticket = $this->ticket();
+
+        return $ticket->state !== TicketState::Closed
+            && ($ticket->assignee_id !== Operator::current()->id || in_array($ticket->state, [TicketState::New, TicketState::Assigned], true));
+    }
+
     private function change(string $name, string $label): Action
     {
         return Action::make($name)

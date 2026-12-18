@@ -14,10 +14,10 @@ Ultimo aggiornamento: 2026-12-18.
 ## Limiti noti
 
 - Gestionale demo e prova da browser solo in locale: esito in `docs/runbook.md`.
-- Nel back office l'account senza tenant compare come `default`; "Prendi in carico" resta visibile anche dopo la presa in carico; il nome mostrato è `APP_NAME`.
+- Il nome mostrato nel back office è `APP_NAME`, in attesa del nome commerciale.
 - Gate di fase 5 non chiuso: rilascio pilota non approvato, checklist in `docs/runbook.md`.
 - CI aggiornata ma non eseguita. Nessuna procedura di deploy automatica.
-- Restore di allegati e backup cifrati non provati. Latenza e 5xx non monitorati.
+- Restore provato solo in locale; backup cifrati non provati. Latenza e 5xx non monitorati.
 - Nessuna schermata Impostazioni, nessun amministratore di piattaforma.
 - Notifiche per tutti gli operatori del prodotto, non solo del reparto; nessuna preferenza per disattivarle.
 - Audit e consegne senza scadenza di conservazione.

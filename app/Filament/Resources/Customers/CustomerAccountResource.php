@@ -54,6 +54,7 @@ final class CustomerAccountResource extends Resource
             ->modifyQueryUsing(fn (Builder $query) => $query->with('installation.application')->withCount('identities'))
             ->columns([
                 TextColumn::make('name')
+                    ->formatStateUsing(fn (CustomerAccount $record): string => $record->displayName())
                     ->label(__('Name'))
                     ->searchable(),
 
