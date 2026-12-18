@@ -1,17 +1,15 @@
 {
     "agents": [
         "claude_code",
-        "codex",
-        "junie"
+        "codex"
     ],
-    "cloud": true,
+    "cloud": false,
     "guidelines": true,
     "mcp": true,
     "nightwatch": false,
-    "sail": false,
+    "sail": true,
     "skills": [
         "infer-conventions",
-        "deploying-to-cloud",
         "laravel-best-practices",
         "testing-best-practices",
         "tailwindcss-development"
