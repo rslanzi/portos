@@ -2,7 +2,7 @@
 
 Support Desk è un help desk centralizzato per più prodotti SaaS: un monolite Laravel modulare (l'**Hub**, questo repository), con database proprio, API REST versionate, back office per gli operatori e worker per i processi asincroni. I SaaS vi accedono tramite il package Composer `support-sdk`, mai dal database. Specifica completa: [piano di sviluppo](piano-support-desk-laravel.md).
 
-> **Stato:** implementate le fasi 1, 2 e 3 (`Workspaces`, `Applications`, `Customers`, `Tickets` e back office); il resto è pianificato. Vedi [stato di avanzamento](../IMPLEMENTATION_STATUS.md). Le motivazioni sono negli [ADR](adr/README.md).
+> **Stato:** implementate le fasi 1-4 (`Workspaces`, `Applications`, `Customers`, `Tickets`, back office e `support-sdk`); il resto è pianificato. Vedi [stato di avanzamento](../IMPLEMENTATION_STATUS.md). Le motivazioni sono negli [ADR](adr/README.md).
 
 ## Contesto di sistema
 
@@ -107,14 +107,13 @@ Queue su database e polling controllato nell'MVP: notifiche, scansione allegati,
 
 ## support-sdk
 
-Package Composer privato, pubblicato separatamente: client HTTP, resolver di utente e tenant, componenti Blade/Livewire, configurazione e test. Non ha un database dei ticket e non espone il token al browser. Il legame con l'Hub è il solo contratto API v1.
+Package Composer `rslanzi/saas-support-sdk`, in un repository separato ([ADR-0005](adr/0005-support-sdk-repository-separato.md)): client HTTP, resolver di utente e tenant, componenti Blade/Livewire, configurazione e test. Non ha un database dei ticket e non espone il token al browser. Il legame con l'Hub è il solo contratto API v1.
 
 ## Decisioni aperte
 
 | Tema | Stato attuale |
 | --- | --- |
-| Widget | versioni Laravel e Livewire dei SaaS ospiti da inventariare |
-| Repository dell'SDK | separato o monorepo con pubblicazione distinta |
+| Distribuzione dell'SDK | repository Git privato o registro Composer |
 | Infrastruttura | hosting, storage, provider email, scanner |
 | Policy di prodotto | conservazione dati, regole di assegnazione, visibilità di tenant |
 

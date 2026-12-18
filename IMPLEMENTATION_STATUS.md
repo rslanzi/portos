@@ -8,10 +8,12 @@ Ultimo aggiornamento: 2026-12-18.
 - Fase 2, ticket end-to-end lato server: API v1, workflow, messaggi, eventi, idempotenza, allegati, chiusura automatica, policy operatore.
 
 - Fase 3, back office: dashboard, inbox, dettaglio, note, allegati, assegnazioni, configurazione, credenziali.
+- Fase 4: package `rslanzi/saas-support-sdk` in `../support-sdk` (widget, client, resolver, guida). Contratto verificato a mano contro l'Hub.
 
 ## Limiti noti
 
-- Back office provato con test automatici, non in un browser.
+- Back office e widget provati con test automatici, non in un browser.
+- SDK: nessuna CI, Rector o coverage; contatore non letti sui soli 25 ticket più recenti; nessun link alle guide.
 - Inbox a elenco e pagina di dettaglio, non a due colonne come nel piano.
 - Categorie e installazioni si gestiscono dentro il prodotto, senza voce di menu propria.
 - Nessuna schermata Audit né Impostazioni.
@@ -26,7 +28,8 @@ Ultimo aggiornamento: 2026-12-18.
 
 ## Prossimi passi
 
-- Fase 4: package `support-sdk`, widget, installazione in due SaaS di prova.
+- Provare il widget nel browser dentro un SaaS reale.
+- Fase 5: notifiche, audit, hardening.
 
 ## Decisioni
 
