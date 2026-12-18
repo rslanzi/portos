@@ -7,11 +7,25 @@
     "guidelines": true,
     "mcp": true,
     "nightwatch": false,
+    "packages": [
+        "rslanzi/laravel-agents"
+    ],
     "sail": true,
     "skills": [
         "infer-conventions",
         "laravel-best-practices",
         "testing-best-practices",
-        "tailwindcss-development"
+        "tailwindcss-development",
+        "api-conventions",
+        "behavioral-contracts",
+        "domain-building-blocks",
+        "fixing-phpstan-errors",
+        "laravel-conventions",
+        "laravel-performance",
+        "localization",
+        "module-readme",
+        "project-documentation",
+        "safe-migrations",
+        "writing-adrs"
     ]
 }
