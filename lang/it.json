@@ -137,5 +137,6 @@
     "Audit entry": "Voce di audit",
     "When": "Quando",
     "Action": "Azione",
-    "Subject identifier": "Identificativo oggetto"
+    "Subject identifier": "Identificativo oggetto",
+    "removed: unsafe file": "rimosso: file non sicuro"
 }

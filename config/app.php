@@ -69,6 +69,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // What operators read on screen. Storage and the API stay in UTC.
+    'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'Europe/Rome'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

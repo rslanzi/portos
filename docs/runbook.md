@@ -70,6 +70,25 @@ Verificato il 2026-12-18 in locale sul solo database (30 tabelle, conteggi e che
 | API `409 customers.identity_not_synced` | il SaaS non ha chiamato `PUT /identity` |
 | API `403` | scope della credenziale, cliente disattivato |
 
+## Esito della prova da browser (2026-12-18, locale)
+
+Chrome headless, back office e due SaaS demo (senza tenant e multi-tenant), worker e ClamAV attivi.
+
+| Prova | Esito |
+| --- | --- |
+| Emissione credenziale dal back office | superata |
+| Apertura con allegato dal widget, risposta operatore, badge, download, email | superata |
+| Nota interna e allegato interno invisibili al cliente | superata |
+| Altro utente, altro tenant, altro prodotto: elenco e download negati | superata |
+| Cambio tenant con widget aperto | superata |
+| Tastiera: focus nel pannello, Esc, ritorno del focus | superata |
+| Schermo 390px: widget, inbox, audit | superata, le tabelle scorrono in orizzontale |
+| File EICAR: rimosso e registrato in audit | superata |
+| Secondo fattore: attivazione, accesso con codice, azzeramento | superata (facoltativo in locale; l'obbligo è coperto solo dai test) |
+| Hub irraggiungibile: pagina utilizzabile, bozza conservata | superata |
+
+Non provati: altri browser, lettore di schermo, riapertura e chiusura dal browser.
+
 ## Checklist prima del go-live
 
 - [ ] HTTPS, `APP_DEBUG=false`, segreti fuori dal repository

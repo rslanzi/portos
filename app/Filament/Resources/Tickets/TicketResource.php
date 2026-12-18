@@ -77,6 +77,8 @@ final class TicketResource extends Resource
                     ->boolean()
                     ->trueIcon('heroicon-s-envelope')
                     ->falseIcon('heroicon-o-envelope-open')
+                    ->trueColor('warning')
+                    ->falseColor('gray')
                     ->tooltip(fn (bool $state): string => $state ? __('Unread message') : __('Read')),
 
                 TextColumn::make('reference')

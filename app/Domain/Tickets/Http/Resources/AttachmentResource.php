@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Tickets\Http\Resources;
 
 use Illuminate\Http\Request;
+use App\Domain\Tickets\Enums\ScanStatus;
 use App\Domain\Tickets\Models\Attachment;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -20,6 +21,7 @@ final class AttachmentResource extends JsonResource
             'mime' => $this->mime,
             'size' => $this->size,
             'downloadable' => $this->isDownloadable(),
+            'removed' => $this->scan_status === ScanStatus::Infected,
         ];
     }
 }

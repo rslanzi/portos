@@ -9,7 +9,7 @@
                 @if ($isInternal)
                     <span>🔒 {{ __('Internal note') }}</span>
                 @endif
-                <time datetime="{{ $message->created_at->toIso8601String() }}">{{ $message->created_at->format('d/m/Y H:i') }}</time>
+                <time datetime="{{ $message->created_at->toIso8601String() }}">{{ $message->created_at->timezone(config('app.display_timezone'))->format('d/m/Y H:i') }}</time>
             </header>
 
             <p style="white-space: pre-wrap; overflow-wrap: anywhere;">{{ $message->body }}</p>
@@ -18,6 +18,8 @@
                 <p>
                     @if ($attachment->isDownloadable())
                         <a style="text-decoration: underline;" href="{{ route('tickets.attachments.download', ['attachment' => $attachment->id]) }}">{{ $attachment->filename }}</a>
+                    @elseif ($attachment->scan_status === \App\Domain\Tickets\Enums\ScanStatus::Infected)
+                        {{ $attachment->filename }} ({{ __('removed: unsafe file') }})
                     @else
                         {{ $attachment->filename }} ({{ __('not available: awaiting or failed virus scan') }})
                     @endif

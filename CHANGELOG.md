@@ -12,6 +12,8 @@ Every pull request with a change users, operators or other developers notice add
 - Data model for workspaces, departments, products, installations, categories, customer accounts and external identities, with demo data (`db:seed`).
 - Per-installation API credentials with scopes, expiry and revocation.
 - REST API `/api/v1` for SaaS backends: user sync, widget configuration, tickets, messages, reopening, read marks, uploads and downloads. Contract in `docs/openapi.yaml`.
+- Back office times are shown in local time (`APP_DISPLAY_TIMEZONE`, default Europe/Rome).
+- The API tells when an attachment was removed as unsafe (`removed`).
 - Email notifications: operators on new tickets, replies and assignments; requesters on public replies, without ticket content.
 - Attachment virus scanning with ClamAV; infected files are removed.
 - Second factor for operators, **BREAKING** required in production: each operator enrols at the next sign in.

@@ -292,6 +292,7 @@ components:
         mime: { type: string }
         size: { type: integer }
         downloadable: { type: boolean }
+        removed: { type: boolean, description: "file infetto, cancellato: non diventerà disponibile" }
     WidgetConfig:
       type: object
       properties:

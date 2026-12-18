@@ -13,13 +13,14 @@ Ultimo aggiornamento: 2026-12-18.
 
 ## Limiti noti
 
+- Gestionale demo e prova da browser solo in locale: esito in `docs/runbook.md`.
+- Nel back office l'account senza tenant compare come `default`; "Prendi in carico" resta visibile anche dopo la presa in carico; il nome mostrato è `APP_NAME`.
 - Gate di fase 5 non chiuso: rilascio pilota non approvato, checklist in `docs/runbook.md`.
 - CI aggiornata ma non eseguita. Nessuna procedura di deploy automatica.
 - Restore di allegati e backup cifrati non provati. Latenza e 5xx non monitorati.
 - Nessuna schermata Impostazioni, nessun amministratore di piattaforma.
 - Notifiche per tutti gli operatori del prodotto, non solo del reparto; nessuna preferenza per disattivarle.
 - Audit e consegne senza scadenza di conservazione.
-- Back office e widget provati con test automatici, non in un browser.
 - SDK: nessuna CI, Rector o coverage; contatore non letti sui soli 25 ticket più recenti; nessun link alle guide.
 - Inbox a elenco e pagina di dettaglio, non a due colonne come nel piano.
 - Categorie e installazioni si gestiscono dentro il prodotto, senza voce di menu propria.
@@ -29,7 +30,7 @@ Ultimo aggiornamento: 2026-12-18.
 
 ## Prossimi passi
 
-- Chiudere la checklist di go-live (`docs/runbook.md`), compresa la prova di widget e back office nel browser.
+- Chiudere la checklist di go-live (`docs/runbook.md`).
 
 ## Decisioni
 
