@@ -17,7 +17,7 @@ use App\Domain\Applications\Database\Factories\ApplicationFactory;
 use App\Domain\Applications\Database\Factories\InstallationFactory;
 use App\Domain\Workspaces\Database\Factories\WorkspaceMemberFactory;
 
-covers(AccessibleApplications::class, ApplicationPolicy::class, InstallationPolicy::class, CategoryPolicy::class);
+mutates(AccessibleApplications::class, ApplicationPolicy::class, InstallationPolicy::class, CategoryPolicy::class);
 
 beforeEach(function (): void {
     $this->workspace = WorkspaceFactory::new()->create();

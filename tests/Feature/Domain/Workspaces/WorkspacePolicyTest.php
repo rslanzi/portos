@@ -11,7 +11,7 @@ use App\Domain\Workspaces\Database\Factories\WorkspaceFactory;
 use App\Domain\Workspaces\Database\Factories\DepartmentFactory;
 use App\Domain\Workspaces\Database\Factories\WorkspaceMemberFactory;
 
-covers(WorkspacePolicy::class, DepartmentPolicy::class);
+mutates(WorkspacePolicy::class, DepartmentPolicy::class);
 
 it('limits workspace and department abilities to their own workspace', function (WorkspaceRole $role, bool $canUpdate): void {
     $user = UserFactory::new()->create();

@@ -10,7 +10,7 @@ use App\Domain\Workspaces\Queries\WorkspaceMemberships;
 use App\Domain\Workspaces\Database\Factories\WorkspaceFactory;
 use App\Domain\Workspaces\Database\Factories\WorkspaceMemberFactory;
 
-covers(WorkspaceMemberships::class);
+mutates(WorkspaceMemberships::class);
 
 it('logs a workspace member into the back office', function (): void {
     $user = UserFactory::new()->create();

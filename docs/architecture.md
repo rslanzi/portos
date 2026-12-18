@@ -2,7 +2,7 @@
 
 Support Desk è un help desk centralizzato per più prodotti SaaS: un monolite Laravel modulare (l'**Hub**, questo repository), con database proprio, API REST versionate, back office per gli operatori e worker per i processi asincroni. I SaaS vi accedono tramite il package Composer `support-sdk`, mai dal database. Specifica completa: [piano di sviluppo](piano-support-desk-laravel.md).
 
-> **Stato:** implementata la fase 1 (`Workspaces`, `Applications`, `Customers`); il resto è pianificato. Vedi [stato di avanzamento](../IMPLEMENTATION_STATUS.md). Le motivazioni sono negli [ADR](adr/README.md).
+> **Stato:** implementate le fasi 1 e 2 (`Workspaces`, `Applications`, `Customers`, `Tickets`); il resto è pianificato. Vedi [stato di avanzamento](../IMPLEMENTATION_STATUS.md). Le motivazioni sono negli [ADR](adr/README.md).
 
 ## Contesto di sistema
 
@@ -27,7 +27,7 @@ Il browser non parla mai direttamente con l'Hub. Il backend del SaaS è il confi
 | [`Workspaces`](../app/Domain/Workspaces/README.md) | organizzazioni di assistenza, membri, ruoli, reparti | `workspaces`, `workspace_users`, `departments`, `department_users` | P0 |
 | [`Applications`](../app/Domain/Applications/README.md) | prodotti, installazioni, credenziali, categorie, accessi per prodotto | `applications`, `installations`, `personal_access_tokens`, `categories`, `application_departments`, `application_users` | P0 |
 | [`Customers`](../app/Domain/Customers/README.md) | perimetri cliente e identità esterne | `customer_accounts`, `external_identities` | P0 |
-| `Tickets` | ciclo di vita del ticket, conversazione, allegati, storico | `tickets`, `ticket_messages`, `attachments`, `ticket_events`, `ticket_read_receipts`, `idempotency_keys` | P0 |
+| [`Tickets`](../app/Domain/Tickets/README.md) | ciclo di vita del ticket, conversazione, allegati, storico | `tickets`, `ticket_messages`, `attachments`, `ticket_events`, `ticket_read_receipts`, `ticket_sequences`, `idempotency_keys` | P0 |
 | `Notifications` | email e avvisi agli interessati | `notifications` | P0 |
 | `Audit` | registro di accessi sensibili, revoche e azioni amministrative | `audit_logs` | P0 |
 | `KnowledgeBase` | articoli per prodotto, versione e lingua | `knowledge_articles` | P1 |
@@ -49,7 +49,7 @@ flowchart LR
     Tickets --> Workspaces
     Tickets --> Applications
     Tickets --> Customers
-    Notifications -- "TicketCreated, TicketReplyPosted, TicketAssigned" --> Tickets
+    Notifications -- "eventi di Tickets (da definire)" --> Tickets
     Notifications -- "destinatari" --> Workspaces
     Notifications -- "destinatari" --> Customers
 ```
@@ -69,7 +69,7 @@ flowchart LR
 | API widget `/api/v1` | credenziale di installazione + contesto utente | `app/Domain/{Context}/Http`, `Routes/api.php` |
 | Back office | sessione operatore, MFA prima della produzione | `app/Filament/.../{Context}` (Filament, pannello `/admin`) |
 
-Endpoint e regole del contratto: sezione 6 del piano; lo schema formale sarà in `docs/openapi.yaml`.
+Endpoint e regole del contratto: sezione 6 del piano; lo schema formale è in [openapi.yaml](openapi.yaml).
 
 ## Autorizzazione e isolamento
 
@@ -86,10 +86,10 @@ Workspace → Application → Installation → Customer account → External ide
 
 `app/Domain/Shared`, solo ciò che usano più moduli:
 
-- eccezione di dominio di base;
+- eccezione di dominio di base (con status e codice per l'API);
 - DTO immutabile con lo scope della richiesta (workspace, applicazione, installazione).
 
-Stati, priorità e tipi di autore appartengono a `Tickets`.
+Stati, priorità e tipi di autore appartengono a `Tickets`. Il formato degli errori API è in `app/Http/ApiErrorRenderer`, registrato in `bootstrap/app.php`.
 
 ## Processi asincroni
 
@@ -101,7 +101,7 @@ Queue su database e polling controllato nell'MVP: notifiche, scansione allegati,
 | --- | --- | --- |
 | Provider email | `Notifications` | Mail/Notification di Laravel |
 | Object storage compatibile S3 (locale in sviluppo) | `Tickets` | filesystem di Laravel |
-| Scanner anti-malware | `Tickets` | `AttachmentScannerContract` |
+| Scanner anti-malware (non ancora integrato) | `Tickets` | da definire |
 | Tracker issue, Sentry (P1/P2) | `Integrations` | da definire |
 | Provider AI (P2) | `Ai` | da definire |
 

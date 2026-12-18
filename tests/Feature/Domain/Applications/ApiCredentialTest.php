@@ -14,7 +14,7 @@ use App\Domain\Applications\Database\Factories\InstallationFactory;
 use App\Domain\Applications\Http\Middleware\ResolveInstallationScope;
 use App\Domain\Applications\Exceptions\MissingCredentialScopeException;
 
-covers(IssueApiCredentialAction::class, RevokeApiCredentialAction::class, ResolveInstallationScope::class);
+mutates(IssueApiCredentialAction::class, RevokeApiCredentialAction::class, ResolveInstallationScope::class);
 
 beforeEach(function (): void {
     Route::middleware(['api', 'auth:sanctum', ResolveInstallationScope::class])

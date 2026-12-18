@@ -24,11 +24,13 @@ L'autorizzazione di chi le invoca spetta al chiamante (`InstallationPolicy`); og
 ## Accesso
 
 - `AccessibleApplications`: gli admin vedono il proprio workspace; gli altri i prodotti assegnati o dei propri reparti.
+- `ApplicationCategories`, `ApplicationSettings` (`config.tenant_sharing`).
 - Installazioni: solo admin. Categorie: lettura con il prodotto, modifica agli admin.
 
 ## Ingressi
 
 - Middleware `ResolveInstallationScope`, dopo `auth:sanctum`: mette in request l'`InstallationScope`.
+- Limiter `support`: 600 richieste al minuto per installazione, 120 per utente.
 
 ## Decisioni
 

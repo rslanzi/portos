@@ -1,5 +1,20 @@
 {
     "A credential needs at least one scope.": "Una credenziale richiede almeno uno scope.",
     "External identifiers cannot be blank.": "Gli identificativi esterni non possono essere vuoti.",
-    "This account is disabled.": "Questo account è disattivato."
+    "This account is disabled.": "Questo account è disattivato.",
+    "Sync the user before calling this endpoint.": "Sincronizza l'utente prima di chiamare questo endpoint.",
+    "The ticket cannot move to this state.": "Il ticket non può passare a questo stato.",
+    "The ticket no longer accepts this change.": "Il ticket non accetta più questa modifica.",
+    "Only the requester can change this ticket.": "Solo il richiedente può modificare questo ticket.",
+    "Unknown category.": "Categoria sconosciuta.",
+    "An attachment is missing, expired or already used.": "Un allegato è mancante, scaduto o già usato.",
+    "The assignee or department cannot work on this product.": "L'assegnatario o il reparto non può lavorare su questo prodotto.",
+    "This product does not allow shared tickets.": "Questo prodotto non consente ticket condivisi.",
+    "This idempotency key was already used with different data.": "Questa chiave di idempotenza è già stata usata con dati diversi.",
+    "Unauthenticated.": "Non autenticato.",
+    "This action is not allowed.": "Azione non consentita.",
+    "Not found.": "Non trovato.",
+    "Method not allowed.": "Metodo non consentito.",
+    "Too many requests.": "Troppe richieste.",
+    "The request could not be completed.": "Impossibile completare la richiesta."
 }

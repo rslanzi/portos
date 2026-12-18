@@ -12,4 +12,9 @@ final class MissingCredentialScopeException extends DomainException
     {
         return new self(__('A credential needs at least one scope.'));
     }
+
+    public function errorCode(): string
+    {
+        return 'applications.missing_credential_scope';
+    }
 }

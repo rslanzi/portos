@@ -1,0 +1,35 @@
+# Tickets
+
+Ciclo di vita del ticket: conversazione, allegati, storico, letture, idempotenza. Non possiede prodotti né identità.
+
+## Linguaggio
+
+- **Requester**: identità esterna che ha aperto il ticket.
+- **Referente**: utente dello stesso tenant autorizzato dal SaaS a leggere i ticket condivisi (`visibility=tenant`).
+- **Upload**: allegato non ancora legato a un messaggio; scade dopo 24 ore.
+
+## Invarianti
+
+- Transizioni solo in `TicketStateMachine`; un ticket `closed` non si modifica.
+- Il cliente non scrive su `resolved` o `closed`; un `resolved` si riapre solo esplicitamente.
+- `reference` progressiva per workspace.
+- Note interne e loro allegati non escono verso il cliente.
+- Ogni lettura cliente parte da `CustomerTickets`.
+
+## Use case
+
+- Cliente: `CreateTicketAction`, `PostCustomerMessageAction`, `ReopenTicketAction`, `StoreUploadAction`, `MarkTicketReadAction`.
+- Operatore (il chiamante autorizza con `TicketPolicy`): `PostAgentMessageAction`, `ChangeTicketStateAction`, `ChangeTicketPriorityAction`, `AssignTicketAction`.
+- Sistema: `CloseResolvedTicketsAction` (7 giorni senza azioni), `PurgeExpiredDataAction`; job orari.
+
+## Eventi
+
+Nessun evento di dominio: arriveranno con `Notifications`. Lo storico è in `ticket_events`.
+
+## Ingressi
+
+API `/api/v1`: [contratto](../../../docs/openapi.yaml).
+
+## Decisioni
+
+- [ADR-0004](../../../docs/adr/0004-contratto-api-widget.md)

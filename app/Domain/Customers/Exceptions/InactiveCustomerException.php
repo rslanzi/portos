@@ -12,4 +12,14 @@ final class InactiveCustomerException extends DomainException
     {
         return new self(__('This account is disabled.'));
     }
+
+    public function errorCode(): string
+    {
+        return 'customers.account_disabled';
+    }
+
+    public function status(): int
+    {
+        return 403;
+    }
 }

@@ -10,7 +10,9 @@ Every pull request with a change users, operators or other developers notice add
 
 - Operators that belong to an active workspace can sign in to the back office at `/admin`.
 - Data model for workspaces, departments, products, installations, categories, customer accounts and external identities, with demo data (`db:seed`).
-- Per-installation API credentials with scopes, expiry and revocation (no API endpoints yet).
+- Per-installation API credentials with scopes, expiry and revocation.
+- REST API `/api/v1` for SaaS backends: user sync, widget configuration, tickets, messages, reopening, read marks, uploads and downloads. Contract in `docs/openapi.yaml`.
+- Ticket workflow with history; resolved tickets close automatically after seven days without activity. Requires a queue worker and the scheduler.
 
 ### Changed
 

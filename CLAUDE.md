@@ -65,6 +65,10 @@ P1/P2, da non implementare ora: `KnowledgeBase`, `Feedback`, `Sla`, `Integration
 
 - Solo `/api/v1`, server-to-server; il back office usa sessioni e gli stessi Actions/Queries.
 - Contratto in `docs/openapi.yaml`, da aggiornare con ogni modifica agli endpoint.
+- Contesto utente negli header `X-Support-*`; identità sincronizzata con `PUT /identity` ([ADR-0004](docs/adr/0004-contratto-api-widget.md)).
+- Errori: `code`, `message`, `errors`, `request_id`. Paginazione: `page`, `per_page` (max 100).
+- Ogni lettura cliente passa da `Tickets/Queries/CustomerTickets`.
+- Test HTTP: `mutates()`, non `covers()` (limiterebbe la coverage).
 
 ### Lingua
 

@@ -1,0 +1,12 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Tickets\Enums;
+
+enum TicketImpact: string
+{
+    case Low = 'low';
+    case Medium = 'medium';
+    case High = 'high';
+}

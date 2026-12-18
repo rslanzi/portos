@@ -17,8 +17,14 @@ Perimetri cliente e identità esterne degli utenti dei SaaS. Non autentica nessu
 
 - `ResolveExternalIdentityAction`: trova o crea account e identità e aggiorna il profilo. Va chiamata fuori da transazioni.
 
+## Ingressi
+
+- `PUT /api/v1/identity` sincronizza l'utente corrente.
+- Middleware `ResolveRequester`: dagli header `X-Support-*` al `Requester`.
+
 ## Accesso
 
+- `SyncedIdentity`: cerca un utente dentro installazione e tenant.
 - `CustomerAccountPolicy`: visibile a chi vede il prodotto.
 
 ## Decisioni

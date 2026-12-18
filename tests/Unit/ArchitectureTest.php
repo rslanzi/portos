@@ -287,3 +287,15 @@ arch('Workspaces does not depend on Customers')
 arch('Applications does not depend on Customers')
     ->expect('App\Domain\Applications')
     ->not->toUse('App\Domain\Customers');
+
+arch('Workspaces does not depend on Tickets')
+    ->expect('App\Domain\Workspaces')
+    ->not->toUse('App\Domain\Tickets');
+
+arch('Applications does not depend on Tickets')
+    ->expect('App\Domain\Applications')
+    ->not->toUse('App\Domain\Tickets');
+
+arch('Customers does not depend on Tickets')
+    ->expect('App\Domain\Customers')
+    ->not->toUse('App\Domain\Tickets');

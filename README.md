@@ -25,4 +25,11 @@ vendor/bin/sail composer check        # sola lettura, con coverage
 vendor/bin/sail composer test:mutate  # mutation testing
 ```
 
-Worker e scheduler serviranno dalla fase 2.
+## Processi in background
+
+Chiusura automatica dei ticket e pulizia degli upload richiedono scheduler e worker:
+
+```bash
+vendor/bin/sail artisan schedule:work
+vendor/bin/sail artisan queue:work
+```

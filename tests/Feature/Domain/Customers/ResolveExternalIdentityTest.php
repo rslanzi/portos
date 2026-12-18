@@ -13,7 +13,7 @@ use App\Domain\Customers\Exceptions\InvalidExternalIdException;
 use App\Domain\Applications\Database\Factories\InstallationFactory;
 use App\Domain\Workspaces\Database\Factories\WorkspaceMemberFactory;
 
-covers(ResolveExternalIdentityAction::class, CustomerAccountPolicy::class);
+mutates(ResolveExternalIdentityAction::class, CustomerAccountPolicy::class);
 
 beforeEach(function (): void {
     $this->installation = InstallationFactory::new()->create();

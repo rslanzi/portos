@@ -1,0 +1,300 @@
+openapi: 3.1.0
+info:
+  title: Support Desk API
+  version: '1.0'
+  description: |
+    API server-to-server per il backend dei SaaS: mai dal browser.
+
+    La credenziale (Bearer) identifica installazione, prodotto e workspace. L'utente arriva negli header
+    X-Support-*, derivati dal backend del SaaS dalla sessione autenticata. Prima delle altre chiamate
+    l'utente va sincronizzato con PUT /identity, altrimenti 409 customers.identity_not_synced.
+
+    Limiti: 600 richieste al minuto per installazione, 120 per utente (429 con Retry-After).
+    Paginazione: page e per_page (massimo 100). Date ISO 8601. Risorse non visibili: 404.
+servers:
+  - url: /api/v1
+security:
+  - installation: []
+paths:
+  /identity:
+    put:
+      summary: Crea o aggiorna l'utente corrente (scope tickets:write)
+      parameters:
+        - $ref: '#/components/parameters/User'
+        - $ref: '#/components/parameters/Tenant'
+        - $ref: '#/components/parameters/TenantView'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Identity' }
+      responses:
+        '204':
+          description: Sincronizzato
+        default: { $ref: '#/components/responses/Error' }
+  /widget/config:
+    get:
+      summary: Categorie e limiti del prodotto
+      parameters:
+        - $ref: '#/components/parameters/User'
+        - $ref: '#/components/parameters/Tenant'
+        - $ref: '#/components/parameters/TenantView'
+      responses:
+        '200':
+          description: Configurazione
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: '#/components/schemas/WidgetConfig' } } }
+        default: { $ref: '#/components/responses/Error' }
+  /tickets:
+    get:
+      summary: Ticket visibili, per ultima attività
+      parameters:
+        - $ref: '#/components/parameters/User'
+        - $ref: '#/components/parameters/Tenant'
+        - $ref: '#/components/parameters/TenantView'
+        - $ref: '#/components/parameters/State'
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200':
+          description: Pagina
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Ticket' } }, links: { type: object }, meta: { type: object } } }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      summary: Crea un ticket (scope tickets:write)
+      parameters:
+        - $ref: '#/components/parameters/User'
+        - $ref: '#/components/parameters/Tenant'
+        - $ref: '#/components/parameters/TenantView'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewTicket' }
+      responses:
+        '201':
+          description: Creato o ripetuto
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: '#/components/schemas/Ticket' } } }
+        default: { $ref: '#/components/responses/Error' }
+  /tickets/{ticketId}:
+    get:
+      summary: Dettaglio
+      parameters:
+        - $ref: '#/components/parameters/User'
+        - $ref: '#/components/parameters/Tenant'
+        - $ref: '#/components/parameters/TenantView'
+        - $ref: '#/components/parameters/TicketId'
+      responses:
+        '200':
+          description: Ticket
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: '#/components/schemas/Ticket' } } }
+        default: { $ref: '#/components/responses/Error' }
+  /tickets/{ticketId}/messages:
+    get:
+      summary: Messaggi pubblici
+      parameters:
+        - $ref: '#/components/parameters/User'
+        - $ref: '#/components/parameters/Tenant'
+        - $ref: '#/components/parameters/TenantView'
+        - $ref: '#/components/parameters/TicketId'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200':
+          description: Pagina
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Message' } }, links: { type: object }, meta: { type: object } } }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      summary: Risposta del richiedente (scope tickets:write)
+      parameters:
+        - $ref: '#/components/parameters/User'
+        - $ref: '#/components/parameters/Tenant'
+        - $ref: '#/components/parameters/TenantView'
+        - $ref: '#/components/parameters/TicketId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewMessage' }
+      responses:
+        '201':
+          description: Creato o ripetuto
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: '#/components/schemas/Message' } } }
+        default: { $ref: '#/components/responses/Error' }
+  /tickets/{ticketId}/reopen:
+    post:
+      summary: Riapre un ticket risolto (scope tickets:write)
+      parameters:
+        - $ref: '#/components/parameters/User'
+        - $ref: '#/components/parameters/Tenant'
+        - $ref: '#/components/parameters/TenantView'
+        - $ref: '#/components/parameters/TicketId'
+      responses:
+        '200':
+          description: Ticket
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: '#/components/schemas/Ticket' } } }
+        default: { $ref: '#/components/responses/Error' }
+  /tickets/{ticketId}/read:
+    post:
+      summary: Segna come letto, idempotente
+      parameters:
+        - $ref: '#/components/parameters/User'
+        - $ref: '#/components/parameters/Tenant'
+        - $ref: '#/components/parameters/TenantView'
+        - $ref: '#/components/parameters/TicketId'
+      responses:
+        '204':
+          description: Letto
+        default: { $ref: '#/components/responses/Error' }
+  /uploads:
+    post:
+      summary: Upload temporaneo (scope tickets:write)
+      parameters:
+        - $ref: '#/components/parameters/User'
+        - $ref: '#/components/parameters/Tenant'
+        - $ref: '#/components/parameters/TenantView'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { type: object, required: [file], properties: { file: { type: string, format: binary } } }
+      responses:
+        '201':
+          description: Allegato
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: '#/components/schemas/Attachment' } } }
+        default: { $ref: '#/components/responses/Error' }
+  /attachments/{attachmentId}/download:
+    get:
+      summary: Scarica un allegato
+      parameters:
+        - $ref: '#/components/parameters/User'
+        - $ref: '#/components/parameters/Tenant'
+        - $ref: '#/components/parameters/TenantView'
+        - $ref: '#/components/parameters/AttachmentId'
+      responses:
+        '200':
+          description: File
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        default: { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    installation: { type: http, scheme: bearer }
+  parameters:
+    User: { name: X-Support-User-Id, in: header, required: true, description: "ID stabile dell utente nel SaaS", schema: { type: string, maxLength: 255 } }
+    Tenant: { name: X-Support-Tenant-Id, in: header, required: false, description: "ID del tenant autorizzato; assente se non multi-tenant", schema: { type: string, maxLength: 255 } }
+    TenantView: { name: X-Support-Tenant-View, in: header, required: false, description: "1 se il SaaS autorizza il referente a leggere i ticket condivisi del tenant", schema: { type: string, maxLength: 255 } }
+    IdempotencyKey: { name: Idempotency-Key, in: header, required: true, description: "Valida 24 ore. Stessa chiave con dati diversi: 409", schema: { type: string, maxLength: 255 } }
+    TicketId: { name: ticketId, in: path, required: true, schema: { type: string } }
+    AttachmentId: { name: attachmentId, in: path, required: true, schema: { type: string } }
+    State: { name: 'filter[state]', in: query, schema: { $ref: '#/components/schemas/State' } }
+    Search: { name: 'q', in: query, schema: { type: string, maxLength: 100 } }
+    Page: { name: 'page', in: query, schema: { type: integer, minimum: 1 } }
+    PerPage: { name: 'per_page', in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+  responses:
+    Error:
+      description: 401, 403, 404, 409, 422, 429 o 5xx
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    State: { type: string, enum: [new, assigned, in_progress, waiting_customer, waiting_internal, resolved, closed] }
+    Error:
+      type: object
+      required: [code, message, request_id]
+      properties:
+        code: { type: string, examples: [tickets.not_writable] }
+        message: { type: string }
+        request_id: { type: string }
+        errors: { type: object }
+    Identity:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, maxLength: 255 }
+        email: { type: [string, 'null'], format: email }
+        tenant_name: { type: [string, 'null'] }
+    NewTicket:
+      type: object
+      required: [category, subject, message]
+      properties:
+        category: { type: string, examples: [bug_report] }
+        subject: { type: string, maxLength: 200 }
+        message: { type: string, maxLength: 10000 }
+        impact: { type: [string, 'null'], enum: [low, medium, high, null] }
+        visibility: { type: string, enum: [private, tenant], default: private }
+        upload_ids: { type: array, maxItems: 5, items: { type: string } }
+        context:
+          type: object
+          properties:
+            module: { type: string }
+            route: { type: string, description: senza query string }
+            app_version: { type: string }
+            correlation_id: { type: string }
+            browser: { type: string }
+    NewMessage:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string, maxLength: 10000 }
+        upload_ids: { type: array, maxItems: 5, items: { type: string } }
+    Ticket:
+      type: object
+      properties:
+        id: { type: string }
+        reference: { type: string, examples: [SD-000123] }
+        subject: { type: string }
+        state: { $ref: '#/components/schemas/State' }
+        priority: { type: string, enum: [low, normal, high, urgent] }
+        impact: { type: [string, 'null'] }
+        visibility: { type: string }
+        category: { type: string }
+        unread: { type: boolean }
+        can_reply: { type: boolean }
+        can_reopen: { type: boolean }
+        created_at: { type: string, format: date-time }
+        last_activity_at: { type: string, format: date-time }
+        resolved_at: { type: [string, 'null'], format: date-time }
+        closed_at: { type: [string, 'null'], format: date-time }
+    Message:
+      type: object
+      properties:
+        id: { type: string }
+        author_kind: { type: string, enum: [customer, agent, system] }
+        author_name: { type: [string, 'null'] }
+        body: { type: string, description: testo semplice, da mostrare con escaping }
+        created_at: { type: string, format: date-time }
+        attachments: { type: array, items: { $ref: '#/components/schemas/Attachment' } }
+    Attachment:
+      type: object
+      properties:
+        id: { type: string }
+        filename: { type: string }
+        mime: { type: string }
+        size: { type: integer }
+        downloadable: { type: boolean }
+    WidgetConfig:
+      type: object
+      properties:
+        categories: { type: array, items: { type: object, properties: { key: { type: string }, label: { type: string } } } }
+        tenant_sharing: { type: boolean }
+        attachments: { type: object, properties: { max_files: { type: integer }, max_kilobytes: { type: integer } } }

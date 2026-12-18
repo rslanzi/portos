@@ -12,4 +12,9 @@ final class InvalidExternalIdException extends DomainException
     {
         return new self(__('External identifiers cannot be blank.'));
     }
+
+    public function errorCode(): string
+    {
+        return 'customers.invalid_external_id';
+    }
 }
