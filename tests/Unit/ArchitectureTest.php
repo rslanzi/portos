@@ -275,3 +275,15 @@ test('App\Models holds at most the User model', function (): void {
 // arch('Billing never calls Ordering actions, it reacts to its events')
 //     ->expect('App\Domain\Billing')
 //     ->not->toUse('App\Domain\Ordering\Actions');
+
+arch('Workspaces does not depend on Applications')
+    ->expect('App\Domain\Workspaces')
+    ->not->toUse('App\Domain\Applications');
+
+arch('Workspaces does not depend on Customers')
+    ->expect('App\Domain\Workspaces')
+    ->not->toUse('App\Domain\Customers');
+
+arch('Applications does not depend on Customers')
+    ->expect('App\Domain\Applications')
+    ->not->toUse('App\Domain\Customers');

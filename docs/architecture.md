@@ -2,7 +2,7 @@
 
 Support Desk è un help desk centralizzato per più prodotti SaaS: un monolite Laravel modulare (l'**Hub**, questo repository), con database proprio, API REST versionate, back office per gli operatori e worker per i processi asincroni. I SaaS vi accedono tramite il package Composer `support-sdk`, mai dal database. Specifica completa: [piano di sviluppo](piano-support-desk-laravel.md).
 
-> **Stato:** architettura pianificata. Nessun modulo è ancora implementato. Ogni modulo avrà il proprio contratto in `app/Domain/{Context}/README.md`, da collegare qui quando viene creato. Le motivazioni sono negli [ADR](adr/README.md).
+> **Stato:** implementata la fase 1 (`Workspaces`, `Applications`, `Customers`); il resto è pianificato. Vedi [stato di avanzamento](../IMPLEMENTATION_STATUS.md). Le motivazioni sono negli [ADR](adr/README.md).
 
 ## Contesto di sistema
 
@@ -24,9 +24,9 @@ Il browser non parla mai direttamente con l'Hub. Il backend del SaaS è il confi
 
 | Modulo | Possiede | Tabelle principali | Fase |
 | --- | --- | --- | --- |
-| `Workspaces` | organizzazioni di assistenza, membri, ruoli, reparti | `workspaces`, `workspace_users`, `departments`, `department_users` | P0 |
-| `Applications` | prodotti, installazioni, credenziali, categorie, accessi per prodotto | `applications`, `installations`, `api_credentials`, `categories`, `application_departments`, `application_users` | P0 |
-| `Customers` | perimetri cliente e identità esterne | `customer_accounts`, `external_identities` | P0 |
+| [`Workspaces`](../app/Domain/Workspaces/README.md) | organizzazioni di assistenza, membri, ruoli, reparti | `workspaces`, `workspace_users`, `departments`, `department_users` | P0 |
+| [`Applications`](../app/Domain/Applications/README.md) | prodotti, installazioni, credenziali, categorie, accessi per prodotto | `applications`, `installations`, `personal_access_tokens`, `categories`, `application_departments`, `application_users` | P0 |
+| [`Customers`](../app/Domain/Customers/README.md) | perimetri cliente e identità esterne | `customer_accounts`, `external_identities` | P0 |
 | `Tickets` | ciclo di vita del ticket, conversazione, allegati, storico | `tickets`, `ticket_messages`, `attachments`, `ticket_events`, `ticket_read_receipts`, `idempotency_keys` | P0 |
 | `Notifications` | email e avvisi agli interessati | `notifications` | P0 |
 | `Audit` | registro di accessi sensibili, revoche e azioni amministrative | `audit_logs` | P0 |
@@ -67,7 +67,7 @@ flowchart LR
 | Superficie | Autenticazione | Codice |
 | --- | --- | --- |
 | API widget `/api/v1` | credenziale di installazione + contesto utente | `app/Domain/{Context}/Http`, `Routes/api.php` |
-| Back office | sessione operatore, MFA prima della produzione | `app/Filament/.../{Context}` (se Filament viene approvato) |
+| Back office | sessione operatore, MFA prima della produzione | `app/Filament/.../{Context}` (Filament, pannello `/admin`) |
 
 Endpoint e regole del contratto: sezione 6 del piano; lo schema formale sarà in `docs/openapi.yaml`.
 
@@ -113,9 +113,7 @@ Package Composer privato, pubblicato separatamente: client HTTP, resolver di ute
 
 | Tema | Stato attuale |
 | --- | --- |
-| Back office | Filament proposto, non installato |
-| Autenticazione API | Sanctum o equivalente, non installato |
-| Widget | Livewire non installato nell'Hub; versioni dei SaaS ospiti da inventariare |
+| Widget | versioni Laravel e Livewire dei SaaS ospiti da inventariare |
 | Repository dell'SDK | separato o monorepo con pubblicazione distinta |
 | Infrastruttura | hosting, storage, provider email, scanner |
 | Policy di prodotto | conservazione dati, regole di assegnazione, visibilità di tenant |

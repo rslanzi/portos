@@ -6,6 +6,12 @@ Every pull request with a change users, operators or other developers notice add
 
 ## [Unreleased]
 
+### Added
+
+- Operators that belong to an active workspace can sign in to the back office at `/admin`.
+- Data model for workspaces, departments, products, installations, categories, customer accounts and external identities, with demo data (`db:seed`).
+- Per-installation API credentials with scopes, expiry and revocation (no API endpoints yet).
+
 ### Changed
 
 - **BREAKING** The application uses MySQL instead of SQLite: update the `DB_*` values in your `.env` from `.env.example`.

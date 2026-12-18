@@ -71,5 +71,5 @@ P1/P2, da non implementare ora: `KnowledgeBase`, `Feedback`, `Sla`, `Integration
 ### Ambito
 
 - Prima l'MVP (P0): verticale funzionante, niente mockup o CRUD scollegati. P1/P2 solo su richiesta.
-- Filament, Livewire e Sanctum non sono installati: chiedere prima di aggiungerli.
+- Back office in Filament (`/admin`), credenziali con Sanctum ([ADR-0003](docs/adr/0003-filament-e-sanctum.md)).
 - Solo dati fittizi in seed, test e demo.

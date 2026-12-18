@@ -50,9 +50,16 @@ P1/P2, da non implementare ora: `KnowledgeBase`, `Feedback`, `Sla`, `Integration
 - `account_key` sempre valorizzato; la chiave sentinella non collide con tenant reali.
 - Transizioni di stato solo in `Tickets/StateMachines`: `new`, `assigned`, `in_progress`, `waiting_customer`, `waiting_internal`, `resolved`, `closed` (terminale).
 - Priorità: `low`, `normal` (default), `high`, `urgent`; la imposta solo un operatore o una regola.
+- Impatto (`impact`): `low`, `medium`, `high`, facoltativo, indicato dal cliente; non modifica la priorità.
+- Chiusura di un `resolved`: manuale dall'operatore, o automatica dopo 7 giorni senza nuove azioni.
+- Riapertura solo esplicita: una risposta non riapre un `resolved`; su `resolved` e `closed` è rifiutata (`409`).
 - Creazione ticket e messaggi: header `Idempotency-Key`; stessa chiave con payload diverso = `409`.
 - Allegati: disco privato, max 5 file da 10 MiB, PDF/PNG/JPEG/TXT, upload temporanei a scadenza.
 - Nessuna cancellazione distruttiva dei ticket nell'uso ordinario.
+
+### Database
+
+- MySQL 8.4, in sviluppo, test e produzione.
 
 ### API
 
@@ -67,7 +74,7 @@ P1/P2, da non implementare ora: `KnowledgeBase`, `Feedback`, `Sla`, `Integration
 ### Ambito
 
 - Prima l'MVP (P0): verticale funzionante, niente mockup o CRUD scollegati. P1/P2 solo su richiesta.
-- Filament, Livewire e Sanctum non sono installati: chiedere prima di aggiungerli.
+- Back office in Filament (`/admin`), credenziali con Sanctum ([ADR-0003](docs/adr/0003-filament-e-sanctum.md)).
 - Solo dati fittizi in seed, test e demo.
 
 === foundation rules ===

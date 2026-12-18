@@ -1,0 +1,8 @@
+#!/bin/sh
+# Commits are authored by the developer, never by an agent (see "Git: Commits and Pull Requests").
+# Rejects agent attribution trailers and footers.
+
+if grep -qiE '^(co-authored-by:.*(claude|anthropic|copilot|codex|gpt|openai|gemini|cursor|agent)|.*generated (with|by).*(claude|anthropic|copilot|codex|gpt|openai|gemini|cursor|agent))' "$1"; then
+    echo "Commit rejected: remove the agent attribution (Co-Authored-By / Generated with ...)." >&2
+    exit 1
+fi
