@@ -18,4 +18,17 @@ enum TicketState: string
     {
         return $this !== self::Resolved && $this !== self::Closed;
     }
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::New => __('New'),
+            self::Assigned => __('Assigned'),
+            self::InProgress => __('In progress'),
+            self::WaitingCustomer => __('Waiting for customer'),
+            self::WaitingInternal => __('Waiting internally'),
+            self::Resolved => __('Resolved'),
+            self::Closed => __('Closed'),
+        };
+    }
 }

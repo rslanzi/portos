@@ -2,7 +2,7 @@
 
 Support Desk è un help desk centralizzato per più prodotti SaaS: un monolite Laravel modulare (l'**Hub**, questo repository), con database proprio, API REST versionate, back office per gli operatori e worker per i processi asincroni. I SaaS vi accedono tramite il package Composer `support-sdk`, mai dal database. Specifica completa: [piano di sviluppo](piano-support-desk-laravel.md).
 
-> **Stato:** implementate le fasi 1 e 2 (`Workspaces`, `Applications`, `Customers`, `Tickets`); il resto è pianificato. Vedi [stato di avanzamento](../IMPLEMENTATION_STATUS.md). Le motivazioni sono negli [ADR](adr/README.md).
+> **Stato:** implementate le fasi 1, 2 e 3 (`Workspaces`, `Applications`, `Customers`, `Tickets` e back office); il resto è pianificato. Vedi [stato di avanzamento](../IMPLEMENTATION_STATUS.md). Le motivazioni sono negli [ADR](adr/README.md).
 
 ## Contesto di sistema
 

@@ -13,4 +13,17 @@ enum TicketEventType: string
     case PriorityChanged = 'priority_changed';
     case Assigned = 'assigned';
     case Reopened = 'reopened';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Created => __('Created'),
+            self::Replied => __('Reply'),
+            self::NoteAdded => __('Internal note'),
+            self::StateChanged => __('State changed'),
+            self::PriorityChanged => __('Priority changed'),
+            self::Assigned => __('Assigned'),
+            self::Reopened => __('Reopened'),
+        };
+    }
 }

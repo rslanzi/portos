@@ -14,6 +14,15 @@ Organizzazioni che erogano l'assistenza, con operatori, ruoli e reparti. Non pos
 - Un reparto contiene solo membri del suo workspace (vincolo di database).
 - Le membership di workspace inattivi non concedono nulla, incluso l'accesso al back office.
 
+## Use case
+
+- `AddOperatorAction`, `ChangeOperatorRoleAction`, `RemoveOperatorAction`, `SaveDepartmentAction`.
+- Un workspace conserva sempre almeno un amministratore.
+
+## Back office
+
+`OperatorResource` e `DepartmentResource`, solo admin.
+
 ## Accesso
 
 - `WorkspaceMemberships`: membership valide e ruolo di un utente.

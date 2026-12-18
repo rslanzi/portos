@@ -7,6 +7,7 @@ namespace App\Domain\Applications\Policies;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 use App\Domain\Applications\Models\Category;
+use App\Domain\Workspaces\Queries\AdministeredWorkspaces;
 
 final class CategoryPolicy
 {
@@ -18,5 +19,21 @@ final class CategoryPolicy
     public function update(User $user, Category $category): bool
     {
         return Gate::forUser($user)->allows('update', $category->application()->firstOrFail());
+    }
+
+    /** Listed inside a product, which is authorized on its own. */
+    public function viewAny(User $user): bool
+    {
+        return app(AdministeredWorkspaces::class)->for($user)->exists();
+    }
+
+    public function create(User $user): bool
+    {
+        return $this->viewAny($user);
+    }
+
+    public function delete(): bool
+    {
+        return false;
     }
 }

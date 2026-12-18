@@ -13,7 +13,7 @@ final class TicketStateMachine
     /** Changes the state and its timestamps in memory: the calling Action saves. */
     public function transition(Ticket $ticket, TicketState $to): void
     {
-        if (! in_array($to, $this->allowedFrom($ticket->state), true)) {
+        if (! in_array($to, $this->targetsFrom($ticket->state), true)) {
             throw InvalidTicketTransitionException::make();
         }
 
@@ -28,7 +28,7 @@ final class TicketStateMachine
     }
 
     /** @return list<TicketState> */
-    private function allowedFrom(TicketState $from): array
+    public function targetsFrom(TicketState $from): array
     {
         return match ($from) {
             TicketState::New => [TicketState::Assigned, TicketState::InProgress, TicketState::Resolved],

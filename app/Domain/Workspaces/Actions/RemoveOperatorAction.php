@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Workspaces\Actions;
+
+use Illuminate\Support\Facades\DB;
+use App\Domain\Workspaces\Models\WorkspaceMember;
+
+final readonly class RemoveOperatorAction
+{
+    public function __construct(private EnsureAdminRemainsAction $ensureAdminRemains) {}
+
+    /** Department and product access go with the membership; the account stays. */
+    public function execute(int $memberId): void
+    {
+        DB::transaction(function () use ($memberId): void {
+            $member = WorkspaceMember::query()->lockForUpdate()->findOrFail($memberId);
+            $this->ensureAdminRemains->execute($member);
+            $member->delete();
+        });
+    }
+}

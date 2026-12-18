@@ -17,12 +17,17 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__ . '/../routes/console.php',
         health: '/up',
         then: function (): void {
+            foreach (glob(base_path('app/Domain/*/Routes/web.php')) ?: [] as $routes) {
+                Route::middleware('web')->group($routes);
+            }
+
             foreach (glob(base_path('app/Domain/*/Routes/api.php')) ?: [] as $routes) {
                 Route::middleware('api')->prefix('api')->name('api.')->group($routes);
             }
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->redirectGuestsTo('/admin/login');
         $middleware->alias(['abilities' => CheckAbilities::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

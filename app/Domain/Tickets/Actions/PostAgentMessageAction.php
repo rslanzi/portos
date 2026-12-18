@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Tickets\Actions;
 
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use App\Domain\Tickets\Models\Ticket;
 use App\Domain\Tickets\Enums\AuthorKind;
@@ -15,12 +16,19 @@ use App\Domain\Tickets\Exceptions\TicketNotWritableException;
 
 final readonly class PostAgentMessageAction
 {
-    public function __construct(private RecordTicketEventAction $record) {}
+    public function __construct(
+        private RecordTicketEventAction $record,
+        private StoreUploadAction $storeUpload,
+    ) {}
 
-    /** The caller authorizes the agent with TicketPolicy. */
-    public function execute(string $ticketId, int $agentId, string $body, MessageVisibility $visibility): TicketMessage
+    /**
+     * The caller authorizes the agent with TicketPolicy and validates the files.
+     *
+     * @param  list<UploadedFile>  $files
+     */
+    public function execute(string $ticketId, int $agentId, string $body, MessageVisibility $visibility, array $files = []): TicketMessage
     {
-        return DB::transaction(function () use ($ticketId, $agentId, $body, $visibility): TicketMessage {
+        return DB::transaction(function () use ($ticketId, $agentId, $body, $visibility, $files): TicketMessage {
             $ticket = Ticket::query()->lockForUpdate()->findOrFail($ticketId);
 
             if ($ticket->state === TicketState::Closed) {
@@ -34,6 +42,13 @@ final readonly class PostAgentMessageAction
             $message->visibility = $visibility;
             $message->body = $body;
             $message->save();
+
+            foreach ($files as $file) {
+                $attachment = $this->storeUpload->execute(null, $file);
+                $attachment->message_id = $message->id;
+                $attachment->expires_at = null;
+                $attachment->save();
+            }
 
             $isPublic = $visibility === MessageVisibility::Public;
 

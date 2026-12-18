@@ -79,6 +79,7 @@ P1/P2, da non implementare ora: `KnowledgeBase`, `Feedback`, `Sla`, `Integration
 
 - Prima l'MVP (P0): verticale funzionante, niente mockup o CRUD scollegati. P1/P2 solo su richiesta.
 - Back office in Filament (`/admin`), credenziali con Sanctum ([ADR-0003](docs/adr/0003-filament-e-sanctum.md)).
+- Filament con `strictAuthorization()`: ogni policy dichiara tutte le ability usate; ogni resource filtra con la Query del proprio modulo.
 - Solo dati fittizi in seed, test e demo.
 
 === foundation rules ===

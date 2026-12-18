@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use App\Domain\Workspaces\Models\Workspace;
 use App\Domain\Workspaces\Models\Department;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
@@ -45,6 +46,18 @@ final class Application extends Model
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'application_users');
+    }
+
+    /** @return HasMany<Installation, $this> */
+    public function installations(): HasMany
+    {
+        return $this->hasMany(Installation::class);
+    }
+
+    /** @return HasMany<Category, $this> */
+    public function categories(): HasMany
+    {
+        return $this->hasMany(Category::class);
     }
 
     protected function casts(): array

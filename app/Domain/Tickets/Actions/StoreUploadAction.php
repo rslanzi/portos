@@ -10,8 +10,8 @@ use App\Domain\Tickets\Models\Attachment;
 
 final readonly class StoreUploadAction
 {
-    /** Type and size are validated by the caller. */
-    public function execute(string $identityId, UploadedFile $file): Attachment
+    /** Type and size are validated by the caller. A null identity is an operator upload. */
+    public function execute(?string $identityId, UploadedFile $file): Attachment
     {
         $attachment = new Attachment;
         $attachment->identity_id = $identityId;

@@ -19,7 +19,11 @@ Prodotti SaaS registrati, installazioni, credenziali API, categorie e accessi pe
 - `IssueApiCredentialAction`: emette una credenziale; il token in chiaro è disponibile solo alla creazione.
 - `RevokeApiCredentialAction`: fa scadere una credenziale dell'installazione indicata.
 
-L'autorizzazione di chi le invoca spetta al chiamante (`InstallationPolicy`); oggi non esiste ancora un'interfaccia.
+L'autorizzazione di chi le invoca spetta al chiamante (`InstallationPolicy`).
+
+## Back office
+
+`ApplicationResource` (solo admin) con installazioni, credenziali e categorie. Use case: `SaveApplicationAction` (crea anche le categorie predefinite), `SaveInstallationAction`, `SaveCategoryAction`.
 
 ## Accesso
 

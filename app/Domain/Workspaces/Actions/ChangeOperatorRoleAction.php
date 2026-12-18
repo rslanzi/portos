@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Workspaces\Actions;
+
+use Illuminate\Support\Facades\DB;
+use App\Domain\Workspaces\Enums\WorkspaceRole;
+use App\Domain\Workspaces\Models\WorkspaceMember;
+
+final readonly class ChangeOperatorRoleAction
+{
+    public function __construct(private EnsureAdminRemainsAction $ensureAdminRemains) {}
+
+    public function execute(int $memberId, WorkspaceRole $role): void
+    {
+        DB::transaction(function () use ($memberId, $role): void {
+            $member = WorkspaceMember::query()->lockForUpdate()->findOrFail($memberId);
+
+            if ($role !== WorkspaceRole::Admin) {
+                $this->ensureAdminRemains->execute($member);
+            }
+
+            $member->role = $role;
+            $member->save();
+        });
+    }
+}

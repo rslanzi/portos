@@ -27,6 +27,10 @@ Perimetri cliente e identità esterne degli utenti dei SaaS. Non autentica nessu
 - `SyncedIdentity`: cerca un utente dentro installazione e tenant.
 - `CustomerAccountPolicy`: visibile a chi vede il prodotto.
 
+## Back office
+
+`CustomerAccountResource`: elenco dei clienti visibili; gli admin li disattivano (`SetCustomerAccountActiveAction`).
+
 ## Decisioni
 
 - [ADR-0001](../../../docs/adr/0001-mappa-dei-bounded-context.md)

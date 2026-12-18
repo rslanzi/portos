@@ -8,6 +8,7 @@ use Override;
 use Illuminate\Database\Eloquent\Model;
 use App\Domain\Applications\Models\Installation;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -40,6 +41,12 @@ final class CustomerAccount extends Model
     public function installation(): BelongsTo
     {
         return $this->belongsTo(Installation::class);
+    }
+
+    /** @return HasMany<ExternalIdentity, $this> */
+    public function identities(): HasMany
+    {
+        return $this->hasMany(ExternalIdentity::class);
     }
 
     protected function casts(): array

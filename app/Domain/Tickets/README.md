@@ -22,6 +22,10 @@ Ciclo di vita del ticket: conversazione, allegati, storico, letture, idempotenza
 - Operatore (il chiamante autorizza con `TicketPolicy`): `PostAgentMessageAction`, `ChangeTicketStateAction`, `ChangeTicketPriorityAction`, `AssignTicketAction`.
 - Sistema: `CloseResolvedTicketsAction` (7 giorni senza azioni), `PurgeExpiredDataAction`; job orari.
 
+## Back office
+
+`TicketResource` (inbox e dettaglio) e `TicketStats` in `app/Filament`. Gli elenchi partono da `OperatorTickets`; `TakeChargeAction` assegna e avvia la lavorazione. Download operatori: `back-office/attachments/{attachment}/download`.
+
 ## Eventi
 
 Nessun evento di dominio: arriveranno con `Notifications`. Lo storico è in `ticket_events`.

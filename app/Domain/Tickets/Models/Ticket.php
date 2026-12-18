@@ -5,13 +5,19 @@ declare(strict_types=1);
 namespace App\Domain\Tickets\Models;
 
 use Override;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use App\Domain\Tickets\Enums\TicketState;
 use App\Domain\Tickets\Enums\TicketImpact;
 use App\Domain\Applications\Models\Category;
 use App\Domain\Tickets\Enums\TicketPriority;
+use App\Domain\Workspaces\Models\Department;
 use App\Domain\Tickets\Enums\TicketVisibility;
+use App\Domain\Applications\Models\Application;
+use App\Domain\Applications\Models\Installation;
+use App\Domain\Customers\Models\CustomerAccount;
+use App\Domain\Customers\Models\ExternalIdentity;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -39,6 +45,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable $last_activity_at
  * @property CarbonImmutable $created_at
  * @property-read Category $category
+ * @property-read Application $application
+ * @property-read CustomerAccount $account
+ * @property-read ExternalIdentity $requester
+ * @property-read User|null $assignee
+ * @property-read Department|null $department
+ * @property-read Installation $installation
  */
 final class Ticket extends Model
 {
@@ -57,6 +69,48 @@ final class Ticket extends Model
     public function messages(): HasMany
     {
         return $this->hasMany(TicketMessage::class);
+    }
+
+    /** @return BelongsTo<Application, $this> */
+    public function application(): BelongsTo
+    {
+        return $this->belongsTo(Application::class);
+    }
+
+    /** @return BelongsTo<Installation, $this> */
+    public function installation(): BelongsTo
+    {
+        return $this->belongsTo(Installation::class);
+    }
+
+    /** @return BelongsTo<CustomerAccount, $this> */
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(CustomerAccount::class, 'customer_account_id');
+    }
+
+    /** @return BelongsTo<ExternalIdentity, $this> */
+    public function requester(): BelongsTo
+    {
+        return $this->belongsTo(ExternalIdentity::class, 'requester_id');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assignee_id');
+    }
+
+    /** @return BelongsTo<Department, $this> */
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class);
+    }
+
+    /** @return HasMany<TicketEvent, $this> */
+    public function events(): HasMany
+    {
+        return $this->hasMany(TicketEvent::class);
     }
 
     protected function casts(): array

@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $user_id
  * @property WorkspaceRole $role
  * @property-read Workspace $workspace
+ * @property-read User $user
  */
 #[Table(name: 'workspace_users')]
 final class WorkspaceMember extends Model
