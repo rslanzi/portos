@@ -11,3 +11,4 @@ The Status column copies the `Status` line of each ADR file and changes only whe
 | [0003](0003-filament-e-sanctum.md) | Filament per il back office, Sanctum per le installazioni | Proposed | 2026-12-18 |
 | [0004](0004-contratto-api-widget.md) | Contratto dell'API per il widget | Proposed | 2026-12-18 |
 | [0005](0005-support-sdk-repository-separato.md) | support-sdk in un repository separato | Proposed | 2026-12-18 |
+| [0006](0006-notifiche-audit-e-scansione.md) | Notifiche, audit, MFA e scansione allegati | Proposed | 2026-12-18 |

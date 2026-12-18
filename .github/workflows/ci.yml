@@ -15,12 +15,29 @@ jobs:
     name: quality (PHP ${{ matrix.php }})
     runs-on: ubuntu-latest
 
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          # Throwaway database of this job only.
+          MYSQL_DATABASE: testing
+          MYSQL_USER: sail
+          MYSQL_PASSWORD: password
+          MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=10
+
+    env:
+      DB_HOST: 127.0.0.1
+
     strategy:
       fail-fast: false
       matrix:
-        # The lowest PHP version composer.json allows (what production may run) and the latest
-        # stable one (what you will upgrade to). Add a version when a new PHP release comes out.
-        php: [lowest, '8.5']
+        # The lowest PHP version composer.json allows, today also the latest stable one.
+        # Add a version when a new PHP release comes out.
+        php: [lowest]
 
     steps:
       - uses: actions/checkout@v5
@@ -37,7 +54,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ steps.php.outputs.version }}
-          extensions: mbstring, pdo_sqlite, intl, gd
+          extensions: mbstring, pdo_mysql, intl, gd
           coverage: pcov
 
       - name: Locate the Composer cache
@@ -77,6 +94,23 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
 
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          # Throwaway database of this job only.
+          MYSQL_DATABASE: testing
+          MYSQL_USER: sail
+          MYSQL_PASSWORD: password
+          MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=10
+
+    env:
+      DB_HOST: 127.0.0.1
+
     steps:
       - uses: actions/checkout@v5
 
@@ -87,7 +121,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ steps.php.outputs.version }}
-          extensions: mbstring, pdo_sqlite, intl, gd
+          extensions: mbstring, pdo_mysql, intl, gd
           coverage: pcov
 
       - name: Locate the Composer cache

@@ -10,7 +10,7 @@ use Illuminate\Foundation\Http\FormRequest;
  * Module core layers: everything in a module except its delivery (Http, Routes, Livewire)
  * and its wiring (Providers), which may reference both rings.
  */
-const CORE_LAYERS = ['Actions', 'Contracts', 'Database', 'DTO', 'Enums', 'Events', 'Exceptions', 'Jobs', 'Listeners', 'Models', 'Policies', 'Queries', 'Services', 'Settings', 'StateMachines'];
+const CORE_LAYERS = ['Actions', 'Contracts', 'Database', 'DTO', 'Enums', 'Events', 'Exceptions', 'Jobs', 'Listeners', 'Mail', 'Models', 'Policies', 'Queries', 'Services', 'Settings', 'StateMachines'];
 
 /**
  * Folders that have a fixed place in a module: DTO/, Database/Factories, Database/Migrations.
@@ -299,3 +299,15 @@ arch('Applications does not depend on Tickets')
 arch('Customers does not depend on Tickets')
     ->expect('App\Domain\Customers')
     ->not->toUse('App\Domain\Tickets');
+
+// Every module may call Audit; Audit knows none of them (its provider only wires the contract).
+foreach (['Workspaces', 'Applications', 'Customers', 'Tickets', 'Notifications'] as $module) {
+    arch("Audit does not depend on {$module}")
+        ->expect('App\Domain\Audit')
+        ->not->toUse("App\Domain\{{$module}}")
+        ->ignoring('App\Domain\Audit\Providers');
+}
+
+arch('Tickets announces what happened, it does not know about notifications')
+    ->expect('App\Domain\Tickets')
+    ->not->toUse('App\Domain\Notifications');

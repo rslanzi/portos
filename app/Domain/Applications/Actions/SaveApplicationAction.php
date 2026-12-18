@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Domain\Applications\Actions;
 
 use Illuminate\Support\Facades\DB;
+use App\Domain\Audit\Enums\AuditAction;
 use App\Domain\Applications\Models\Category;
 use App\Domain\Applications\Models\Application;
+use App\Domain\Audit\Actions\RecordAuditAction;
 use App\Domain\Applications\DTO\ApplicationData;
 
 final readonly class SaveApplicationAction
@@ -21,6 +23,8 @@ final readonly class SaveApplicationAction
         'training' => 'Formazione',
         'other' => 'Altro',
     ];
+
+    public function __construct(private RecordAuditAction $audit) {}
 
     /** A null application creates one, with the default categories. The workspace never changes. */
     public function execute(?Application $application, ApplicationData $data): Application
@@ -46,6 +50,8 @@ final readonly class SaveApplicationAction
             if ($isNew) {
                 $this->createDefaultCategories($application);
             }
+
+            $this->audit->execute($application->workspace_id, AuditAction::ProductSaved, 'product', $application->id);
 
             return $application;
         });

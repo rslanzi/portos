@@ -6,7 +6,9 @@ namespace App\Domain\Tickets\Actions;
 
 use Illuminate\Support\Facades\DB;
 use App\Domain\Tickets\Models\Ticket;
+use Illuminate\Support\Facades\Event;
 use App\Domain\Tickets\Enums\AuthorKind;
+use App\Domain\Tickets\Events\TicketOpened;
 use App\Domain\Tickets\DTO\CreateTicketData;
 use App\Domain\Tickets\Models\TicketMessage;
 use App\Domain\Tickets\Enums\TicketEventType;
@@ -62,6 +64,7 @@ final readonly class CreateTicketAction
 
             $this->attachUploads->execute($message, $data->requester->identityId, $data->uploadIds);
             $this->record->execute($ticket, TicketEventType::Created, AuthorKind::Customer, $data->requester->identityId);
+            Event::dispatch(new TicketOpened($ticket->id));
 
             return $ticket;
         });

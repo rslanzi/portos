@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Domain\Tickets\Actions;
 
 use App\Models\User;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use App\Domain\Tickets\Models\Ticket;
+use Illuminate\Support\Facades\Event;
 use App\Domain\Tickets\Enums\AuthorKind;
 use App\Domain\Tickets\Enums\TicketState;
 use App\Domain\Tickets\Enums\TicketEventType;
+use App\Domain\Tickets\Events\TicketAssigned;
 use App\Domain\Applications\Models\Application;
 use App\Domain\Tickets\StateMachines\TicketStateMachine;
 use App\Domain\Applications\Queries\AccessibleApplications;
@@ -35,6 +38,7 @@ final readonly class AssignTicketAction
             }
 
             $this->ensureCanWorkOn($ticket, $assigneeId, $departmentId);
+            $isNewAssignee = $assigneeId !== null && $assigneeId !== $ticket->assignee_id;
             $ticket->assignee_id = $assigneeId;
             $ticket->department_id = $departmentId ?? $ticket->department_id;
 
@@ -49,6 +53,10 @@ final readonly class AssignTicketAction
                 'assignee_id' => (string) $assigneeId,
                 'department_id' => (string) $ticket->department_id,
             ]);
+
+            if ($isNewAssignee) {
+                Event::dispatch(new TicketAssigned($ticket->id, $assigneeId, $agentId, (string) Str::ulid()));
+            }
 
             return $ticket;
         });

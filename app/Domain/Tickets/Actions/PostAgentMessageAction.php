@@ -7,8 +7,10 @@ namespace App\Domain\Tickets\Actions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use App\Domain\Tickets\Models\Ticket;
+use Illuminate\Support\Facades\Event;
 use App\Domain\Tickets\Enums\AuthorKind;
 use App\Domain\Tickets\Enums\TicketState;
+use App\Domain\Tickets\Events\AgentReplied;
 use App\Domain\Tickets\Models\TicketMessage;
 use App\Domain\Tickets\Enums\TicketEventType;
 use App\Domain\Tickets\Enums\MessageVisibility;
@@ -60,6 +62,10 @@ final readonly class PostAgentMessageAction
             $ticket->save();
 
             $this->record->execute($ticket, $isPublic ? TicketEventType::Replied : TicketEventType::NoteAdded, AuthorKind::Agent, $agentId);
+
+            if ($isPublic) {
+                Event::dispatch(new AgentReplied($ticket->id, $message->id));
+            }
 
             return $message;
         });

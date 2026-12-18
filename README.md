@@ -27,7 +27,7 @@ vendor/bin/sail composer test:mutate  # mutation testing
 
 ## Processi in background
 
-Chiusura automatica dei ticket e pulizia degli upload richiedono scheduler e worker:
+Email, scansione allegati, chiusura automatica e pulizie richiedono scheduler e worker (per la produzione: [runbook](docs/runbook.md)):
 
 ```bash
 vendor/bin/sail artisan schedule:work

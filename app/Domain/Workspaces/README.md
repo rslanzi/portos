@@ -19,6 +19,9 @@ Organizzazioni che erogano l'assistenza, con operatori, ruoli e reparti. Non pos
 - `AddOperatorAction`, `ChangeOperatorRoleAction`, `RemoveOperatorAction`, `SaveDepartmentAction`.
 - Un workspace conserva sempre almeno un amministratore.
 
+- `CreateWorkspaceAction` (`support:create-workspace`), `ResetMultiFactorAction` (`support:reset-mfa`), `RecordSignInAction`.
+- Fornisce `AuditScopeContract` ad `Audit`.
+
 ## Back office
 
 `OperatorResource` e `DepartmentResource`, solo admin.

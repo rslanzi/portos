@@ -13,7 +13,7 @@ Pianificati ([ADR-0001](docs/adr/0001-mappa-dei-bounded-context.md)): creare una
 | `Customers` | account cliente, identità esterne | `Applications` |
 | `Tickets` | ticket, messaggi, allegati, eventi, letture, idempotenza, workflow | `Workspaces`, `Applications`, `Customers` |
 | `Notifications` | email e avvisi interni | eventi di `Tickets`; destinatari da `Workspaces`, `Customers` |
-| `Audit` | registro di accessi sensibili, revoche, azioni amministrative | nessuno (chiamato da tutti) |
+| `Audit` | registro di accessi sensibili, revoche, azioni amministrative | nessuno (chiamato da tutti; `AuditScopeContract` implementato da `Workspaces`) |
 
 P1/P2, da non implementare ora: `KnowledgeBase`, `Feedback`, `Sla`, `Integrations`, `Ai`. Reporting = Query nei moduli proprietari, non un context.
 

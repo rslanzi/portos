@@ -5,12 +5,17 @@ declare(strict_types=1);
 namespace App\Domain\Workspaces\Actions;
 
 use Illuminate\Support\Facades\DB;
+use App\Domain\Audit\Enums\AuditAction;
 use App\Domain\Workspaces\Enums\WorkspaceRole;
+use App\Domain\Audit\Actions\RecordAuditAction;
 use App\Domain\Workspaces\Models\WorkspaceMember;
 
 final readonly class ChangeOperatorRoleAction
 {
-    public function __construct(private EnsureAdminRemainsAction $ensureAdminRemains) {}
+    public function __construct(
+        private EnsureAdminRemainsAction $ensureAdminRemains,
+        private RecordAuditAction $audit,
+    ) {}
 
     public function execute(int $memberId, WorkspaceRole $role): void
     {
@@ -23,6 +28,8 @@ final readonly class ChangeOperatorRoleAction
 
             $member->role = $role;
             $member->save();
+
+            $this->audit->execute($member->workspace_id, AuditAction::OperatorRoleChanged, 'user', (string) $member->user_id, ['role' => $role->value]);
         });
     }
 }

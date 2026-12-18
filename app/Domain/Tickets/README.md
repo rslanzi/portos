@@ -22,6 +22,12 @@ Ciclo di vita del ticket: conversazione, allegati, storico, letture, idempotenza
 - Operatore (il chiamante autorizza con `TicketPolicy`): `PostAgentMessageAction`, `ChangeTicketStateAction`, `ChangeTicketPriorityAction`, `AssignTicketAction`.
 - Sistema: `CloseResolvedTicketsAction` (7 giorni senza azioni), `PurgeExpiredDataAction`; job orari.
 
+## Allegati
+
+`AttachmentScannerContract`: verdetto `clean` o `infected`, oppure `ScannerUnavailableException` e il file resta `pending`. Implementazioni `ClamAvScanner` e `UnavailableScanner`; `ScanPendingAttachmentsJob` riprova ogni 5 minuti. Un file infetto viene cancellato.
+
+Eventi per gli altri moduli: `TicketOpened`, `CustomerReplied`, `AgentReplied`, `TicketAssigned`, dopo il commit.
+
 ## Back office
 
 `TicketResource` (inbox e dettaglio) e `TicketStats` in `app/Filament`. Gli elenchi partono da `OperatorTickets`; `TakeChargeAction` assegna e avvia la lavorazione. Download operatori: `back-office/attachments/{attachment}/download`.

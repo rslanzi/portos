@@ -8,9 +8,20 @@ return [
         'max_kilobytes' => 10240,
         'upload_ttl_hours' => 24,
 
-        // No scanner exists yet: in production unscanned files are stored but cannot be downloaded.
+        // In production only files the scanner declared clean can be downloaded.
         'allow_unscanned' => env('APP_ENV') !== 'production',
     ],
 
+    // Without a driver nothing is declared clean.
+    'scanner' => [
+        'driver' => env('SCANNER_DRIVER'),
+        'host' => env('CLAMAV_HOST', 'clamav'),
+        'port' => (int) env('CLAMAV_PORT', 3310),
+        'timeout' => 30,
+    ],
+
     'idempotency_ttl_hours' => 24,
+
+    // Operators must enrol a second factor before using the back office.
+    'mfa_required' => env('APP_ENV') === 'production',
 ];

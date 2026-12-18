@@ -12,6 +12,13 @@ Every pull request with a change users, operators or other developers notice add
 - Data model for workspaces, departments, products, installations, categories, customer accounts and external identities, with demo data (`db:seed`).
 - Per-installation API credentials with scopes, expiry and revocation.
 - REST API `/api/v1` for SaaS backends: user sync, widget configuration, tickets, messages, reopening, read marks, uploads and downloads. Contract in `docs/openapi.yaml`.
+- Email notifications: operators on new tickets, replies and assignments; requesters on public replies, without ticket content.
+- Attachment virus scanning with ClamAV; infected files are removed.
+- Second factor for operators, **BREAKING** required in production: each operator enrols at the next sign in.
+- Audit log of sensitive actions for workspace administrators.
+- Operator profile page.
+- Commands `support:create-workspace`, `support:reset-mfa`, `support:health` and an operations runbook.
+- **BREAKING** A queue worker, the scheduler and `SCANNER_DRIVER=clamav` are needed: without them no email is sent and attachments stay unavailable in production. Run the new migrations.
 - Back office: dashboard counters, ticket inbox with search and filters, ticket page with replies, internal notes, attachments, assignment, priority and state changes.
 - Back office configuration for administrators: products, installations and their credentials, categories, departments, operators and customer accounts.
 - Ticket workflow with history; resolved tickets close automatically after seven days without activity. Requires a queue worker and the scheduler.

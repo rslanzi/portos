@@ -6,10 +6,12 @@ namespace App\Domain\Tickets\Actions;
 
 use Illuminate\Support\Facades\DB;
 use App\Domain\Tickets\Models\Ticket;
+use Illuminate\Support\Facades\Event;
 use App\Domain\Tickets\Enums\AuthorKind;
 use App\Domain\Tickets\Enums\TicketState;
 use App\Domain\Tickets\Models\TicketMessage;
 use App\Domain\Tickets\Enums\TicketEventType;
+use App\Domain\Tickets\Events\CustomerReplied;
 use App\Domain\Tickets\DTO\CustomerMessageData;
 use App\Domain\Tickets\Exceptions\NotRequesterException;
 use App\Domain\Tickets\StateMachines\TicketStateMachine;
@@ -53,6 +55,8 @@ final readonly class PostCustomerMessageAction
 
             $ticket->last_activity_at = now();
             $ticket->save();
+
+            Event::dispatch(new CustomerReplied($ticket->id, $message->id));
 
             return $message;
         });

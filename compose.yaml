@@ -24,6 +24,13 @@ services:
         depends_on:
             - mysql
             - mailpit
+            - clamav
+    clamav:
+        image: 'clamav/clamav-debian:1.4'
+        volumes:
+            - 'sail-clamav:/var/lib/clamav'
+        networks:
+            - sail
     mysql:
         image: 'mysql:8.4'
         ports:
@@ -61,4 +68,6 @@ networks:
         driver: bridge
 volumes:
     sail-mysql:
+        driver: local
+    sail-clamav:
         driver: local

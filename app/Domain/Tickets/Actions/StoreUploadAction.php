@@ -7,6 +7,7 @@ namespace App\Domain\Tickets\Actions;
 use Illuminate\Support\Str;
 use Illuminate\Http\UploadedFile;
 use App\Domain\Tickets\Models\Attachment;
+use App\Domain\Tickets\Jobs\ScanAttachmentJob;
 
 final readonly class StoreUploadAction
 {
@@ -22,6 +23,8 @@ final readonly class StoreUploadAction
         $attachment->expires_at = now()->addHours(config()->integer('support.attachments.upload_ttl_hours'));
         $attachment->save();
 
-        return $attachment;
+        dispatch(new ScanAttachmentJob($attachment->id))->afterCommit();
+
+        return $attachment->refresh();
     }
 }
