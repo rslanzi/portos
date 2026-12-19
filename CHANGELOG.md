@@ -36,3 +36,7 @@ Every pull request with a change users, operators or other developers notice add
 - Back office: the ticket page shows the conversation beside the details, replies open in a side panel, assignment, priority and state are under "Manage"; the menu is grouped. Resolved tickets no longer count as unassigned. Deploys must run `npm run build`.
 
 - **BREAKING** The application uses MySQL instead of SQLite: update the `DB_*` values in your `.env` from `.env.example`.
+
+### Fixed
+
+- Requests arriving at the same moment no longer fail with a server error when a repeated submission follows a failed one, or when two administrators remove or demote each other.

@@ -26,7 +26,7 @@ Last updated: 2026-12-19.
 - Categories and installations are managed inside the product, with no menu entry of their own.
 - Removing an operator leaves their tickets assigned to them.
 - A newly issued credential goes through the session to be shown once.
-- Concurrency not tried with parallel requests.
+- Concurrency tried with parallel processes at Action level on local MySQL (`tests/Concurrency`), not with parallel HTTP requests.
 
 ## Next steps
 
