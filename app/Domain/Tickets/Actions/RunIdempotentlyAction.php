@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Builder;
 use App\Domain\Tickets\DTO\IdempotencyData;
 use App\Domain\Tickets\Models\IdempotencyKey;
+use App\Domain\Customers\Models\ExternalIdentity;
 use Illuminate\Database\UniqueConstraintViolationException;
 use App\Domain\Tickets\Exceptions\IdempotencyConflictException;
 
@@ -16,7 +17,8 @@ final readonly class RunIdempotentlyAction
 {
     /**
      * Runs $work at most once per key and returns the reference it produced, now or the first time.
-     * The unique index makes a concurrent repeat wait for the first request to commit or roll back.
+     * Requests of one identity queue on its row, so a concurrent repeat waits for the first to commit or
+     * roll back. Waiting on the unique index alone deadlocks the repeats when the first rolls back.
      *
      * @param  Closure(): string  $work
      */
@@ -26,6 +28,8 @@ final readonly class RunIdempotentlyAction
 
         try {
             return DB::transaction(function () use ($data, $work): string {
+                ExternalIdentity::query()->whereKey($data->identityId)->lockForUpdate()->value('id');
+
                 $record = $this->reserve($data);
                 $record->response_reference = $work();
                 $record->save();

@@ -12,6 +12,9 @@ use App\Domain\Workspaces\Models\WorkspaceMember;
 
 final readonly class ChangeOperatorRoleAction
 {
+    /** Two administrators acting on each other deadlock: the retry reads what the winner left. */
+    private const int DEADLOCK_ATTEMPTS = 3;
+
     public function __construct(
         private EnsureAdminRemainsAction $ensureAdminRemains,
         private RecordAuditAction $audit,
@@ -30,6 +33,6 @@ final readonly class ChangeOperatorRoleAction
             $member->save();
 
             $this->audit->execute($member->workspace_id, AuditAction::OperatorRoleChanged, 'user', (string) $member->user_id, ['role' => $role->value]);
-        });
+        }, self::DEADLOCK_ATTEMPTS);
     }
 }
