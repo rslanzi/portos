@@ -28,9 +28,9 @@ beforeEach(function (): void {
     Storage::fake('local');
     $this->saas = SaasClient::create();
     $this->identity = $this->saas->identity('1');
-    $this->ticket = TicketFactory::new()->forRequester($this->identity, $this->saas->category)->createOne(['subject' => 'Visibile']);
+    $this->ticket = TicketFactory::new()->forRequester($this->identity, $this->saas->category)->createOne(['subject' => 'Visible']);
     $other = SaasClient::create();
-    $this->foreign = TicketFactory::new()->forRequester($other->identity('1'), $other->category)->createOne(['subject' => 'Estraneo']);
+    $this->foreign = TicketFactory::new()->forRequester($other->identity('1'), $other->category)->createOne(['subject' => 'Foreign']);
     $this->agent = Operators::in($this->ticket->workspace_id);
     $this->actingAs($this->agent);
     $this->view = fn () => Livewire::test(ViewTicket::class, ['record' => $this->ticket->id]);
@@ -69,21 +69,21 @@ it('takes charge of a ticket and replies with an attachment', function (): void 
     expect($this->ticket->refresh()->assignee_id)->toBe($this->agent->id)
         ->and($this->ticket->state)->toBe(TicketState::InProgress);
 
-    ($this->view)()->callAction('reply', ['body' => 'Stiamo verificando', 'files' => [UploadedFile::fake()->createWithContent('log.txt', 'ok')]])
+    ($this->view)()->callAction('reply', ['body' => 'We are checking', 'files' => [UploadedFile::fake()->createWithContent('log.txt', 'ok')]])
         ->assertHasNoActionErrors();
 
     $message = TicketMessage::query()->sole();
     expect($message->visibility)->toBe(MessageVisibility::Public)
         ->and(Attachment::query()->sole()->message_id)->toBe($message->id);
-    ($this->view)()->assertSee('Stiamo verificando')->assertSee('log.txt');
+    ($this->view)()->assertSee('We are checking')->assertSee('log.txt');
 });
 
 it('keeps an internal note and its file away from the customer', function (): void {
-    ($this->view)()->callAction('note', ['body' => 'Solo per noi', 'files' => [UploadedFile::fake()->createWithContent('interno.txt', 'x')]]);
+    ($this->view)()->callAction('note', ['body' => 'Just for us', 'files' => [UploadedFile::fake()->createWithContent('internal.txt', 'x')]]);
     $attachment = Attachment::query()->sole();
 
-    ($this->view)()->assertSee('Nota interna')->assertSee('Solo per noi');
-    $this->get(route('tickets.attachments.download', ['attachment' => $attachment->id]))->assertOk()->assertDownload('interno.txt');
+    ($this->view)()->assertSee('Nota interna')->assertSee('Just for us');
+    $this->get(route('tickets.attachments.download', ['attachment' => $attachment->id]))->assertOk()->assertDownload('internal.txt');
     $this->getJson("/api/v1/tickets/{$this->ticket->id}/messages", $this->saas->headers())->assertJsonPath('meta.total', 0);
 });
 
@@ -126,7 +126,7 @@ it('offers no change on a closed ticket', function (): void {
 });
 
 it('flags unread customer messages until the ticket is opened', function (): void {
-    $this->postJson("/api/v1/tickets/{$this->ticket->id}/messages", ['message' => 'Novità'], $this->saas->headers())->assertCreated();
+    $this->postJson("/api/v1/tickets/{$this->ticket->id}/messages", ['message' => 'News'], $this->saas->headers())->assertCreated();
     $this->actingAs($this->agent, 'web');
 
     Livewire::test(ListTickets::class)->assertTableColumnStateSet('unread', true, $this->ticket);

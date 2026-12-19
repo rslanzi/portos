@@ -13,7 +13,7 @@ mutates(CreateWorkspaceAction::class);
 it('creates the first workspace and administrator', function (): void {
     $this->artisan('support:create-workspace', ['name' => 'Acme', 'slug' => 'acme', 'email' => 'capo@example.test'])
         ->expectsQuestion('Administrator name', 'Capo')
-        ->expectsQuestion('Password', 'Una-password-lunga-9')
+        ->expectsQuestion('Password', 'A-long-password-9')
         ->assertSuccessful();
 
     $user = User::query()->where('email', 'capo@example.test')->sole();
@@ -22,7 +22,7 @@ it('creates the first workspace and administrator', function (): void {
 });
 
 it('refuses a weak password or a used slug', function (string $slug, string $password): void {
-    DB::table('workspaces')->insert(['id' => (string) Str::ulid(), 'name' => 'X', 'slug' => 'usato']);
+    DB::table('workspaces')->insert(['id' => (string) Str::ulid(), 'name' => 'X', 'slug' => 'used']);
 
     $this->artisan('support:create-workspace', ['name' => 'Acme', 'slug' => $slug, 'email' => 'capo@example.test'])
         ->expectsQuestion('Administrator name', 'Capo')
@@ -30,7 +30,7 @@ it('refuses a weak password or a used slug', function (string $slug, string $pas
         ->assertFailed();
 
     expect(User::query()->count())->toBe(0);
-})->with([['acme', 'corta'], ['usato', 'Una-password-lunga-9']]);
+})->with([['acme', 'short'], ['used', 'A-long-password-9']]);
 
 it('reports healthy, then fails when jobs have failed', function (): void {
     $this->artisan('support:health')->assertSuccessful();

@@ -76,7 +76,7 @@ it('marks the first public reply and keeps internal notes away from the customer
     $headers = $this->saas->headers();
     $this->getJson("/api/v1/tickets/{$this->ticket->id}", $headers)->assertJsonPath('data.unread', false);
 
-    $post->execute($this->ticket->id, $this->agent->id, 'Risposta', MessageVisibility::Public);
+    $post->execute($this->ticket->id, $this->agent->id, 'Answer', MessageVisibility::Public);
 
     expect($this->ticket->refresh()->first_response_at)->not->toBeNull();
     $this->getJson("/api/v1/tickets/{$this->ticket->id}", $headers)->assertJsonPath('data.unread', true);

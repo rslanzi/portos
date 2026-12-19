@@ -47,10 +47,10 @@ it('creates a product with default categories, departments and operators', funct
     $department = DepartmentFactory::new()->for($this->workspace)->createOne();
 
     Livewire::test(CreateApplication::class)
-        ->fillForm(['workspace_id' => $this->workspace->id, 'name' => 'Nuovo', 'slug' => 'nuovo', 'tenant_sharing' => true, 'department_ids' => [$department->id], 'user_ids' => [$this->admin->id]])
+        ->fillForm(['workspace_id' => $this->workspace->id, 'name' => 'Newcomer', 'slug' => 'newcomer', 'tenant_sharing' => true, 'department_ids' => [$department->id], 'user_ids' => [$this->admin->id]])
         ->call('create')->assertHasNoFormErrors();
 
-    $application = Application::query()->where('slug', 'nuovo')->sole();
+    $application = Application::query()->where('slug', 'newcomer')->sole();
     expect($application->config)->toBe(['tenant_sharing' => true])
         ->and($application->departments()->count())->toBe(1)
         ->and($application->users()->count())->toBe(1)

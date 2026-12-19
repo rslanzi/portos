@@ -85,7 +85,7 @@ it('requires a synced identity and an idempotency key', function (): void {
 });
 
 it('syncs the identity of a user', function (): void {
-    $this->putJson('/api/v1/identity', ['name' => 'Nuovo Utente', 'email' => 'n@example.test'], $this->saas->headers('9'))
+    $this->putJson('/api/v1/identity', ['name' => 'New User', 'email' => 'n@example.test'], $this->saas->headers('9'))
         ->assertNoContent();
 
     $this->getJson('/api/v1/tickets', $this->saas->headers('9'))->assertOk()->assertJsonPath('meta.total', 0);
@@ -96,7 +96,7 @@ it('does not duplicate on a repeated request and refuses a reused key', function
     $first = ($this->open)([], $headers);
 
     expect(($this->open)([], $headers))->toBe($first);
-    $this->postJson('/api/v1/tickets', $this->saas->ticketPayload(['subject' => 'Altro']), $headers)
+    $this->postJson('/api/v1/tickets', $this->saas->ticketPayload(['subject' => 'Something else']), $headers)
         ->assertConflict()->assertJsonPath('code', 'tickets.idempotency_conflict');
     $this->assertDatabaseCount('tickets', 1);
     $this->assertDatabaseCount('ticket_messages', 1);
@@ -173,12 +173,12 @@ it('forbids a disabled user', function (): void {
 });
 
 it('lists by last activity with state filter, search and capped pages', function (): void {
-    $old = ($this->open)(['subject' => 'Fattura mancante']);
+    $old = ($this->open)(['subject' => 'Missing invoice']);
     $this->travel(1)->minutes();
     $new = ($this->open)();
 
     $this->getJson('/api/v1/tickets', $this->saas->headers())->assertJsonPath('data.0.id', $new);
-    $this->getJson('/api/v1/tickets?q=Fattura', $this->saas->headers())->assertJsonPath('data.0.id', $old)->assertJsonPath('meta.total', 1);
+    $this->getJson('/api/v1/tickets?q=invoice', $this->saas->headers())->assertJsonPath('data.0.id', $old)->assertJsonPath('meta.total', 1);
     $this->getJson('/api/v1/tickets?q=SD-000002', $this->saas->headers())->assertJsonPath('data.0.id', $new);
     $this->getJson('/api/v1/tickets?q=%25', $this->saas->headers())->assertJsonPath('meta.total', 0);
     $this->getJson('/api/v1/tickets?filter[state]=closed', $this->saas->headers())->assertJsonPath('meta.total', 0);

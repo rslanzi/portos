@@ -26,7 +26,7 @@ beforeEach(function (): void {
     $this->admin = Operators::in($this->saas->installation->application->workspace_id);
     $this->outsider = Operators::in($this->saas->installation->application->workspace_id, WorkspaceRole::Agent);
     $this->open = function (): Ticket {
-        $this->saas->identity('1')->forceFill(['email' => 'cliente@example.test'])->save();
+        $this->saas->identity('1')->forceFill(['email' => 'customer@example.test'])->save();
         $id = $this->postJson('/api/v1/tickets', $this->saas->ticketPayload(), $this->saas->headers('1'))->assertCreated()->json('data.id');
 
         return Ticket::query()->findOrFail($id);
@@ -67,7 +67,7 @@ it('tells the requester about a public reply without any of its content', functi
     Mail::assertSent(CustomerReplyMail::class, function (CustomerReplyMail $mail) use ($ticket): bool {
         $html = $mail->render();
 
-        return $mail->hasTo('cliente@example.test') && str_contains($html, $ticket->reference)
+        return $mail->hasTo('customer@example.test') && str_contains($html, $ticket->reference)
             && ! str_contains($html, 'Testo riservato') && ! str_contains($html, $ticket->subject);
     });
 });

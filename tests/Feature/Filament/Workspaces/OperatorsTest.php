@@ -45,8 +45,8 @@ it('adds a new operator and attaches an existing account without changing it', f
         'workspace_id' => $this->workspace->id, 'name' => 'Nome', 'email' => $email, 'password' => $secret, 'role' => WorkspaceRole::Agent->value,
     ]);
 
-    $add('new@example.test', 'una-password-lunga')->assertHasNoActionErrors();
-    $add($existing->email, 'altra-password-lunga')->assertHasNoActionErrors();
+    $add('new@example.test', 'a-long-password')->assertHasNoActionErrors();
+    $add($existing->email, 'altra-long-password')->assertHasNoActionErrors();
 
     expect($existing->refresh()->password)->toBe($password)->and($existing->name)->not->toBe('Nome');
     $this->assertDatabaseCount('workspace_users', 4);

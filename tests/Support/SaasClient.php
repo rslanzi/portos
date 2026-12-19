@@ -66,8 +66,8 @@ final readonly class SaasClient
     {
         return [
             'category' => $this->category->key,
-            'subject' => 'Errore esportazione PDF',
-            'message' => 'La esportazione non termina.',
+            'subject' => 'PDF export error',
+            'message' => 'The export does not finish.',
             ...$overrides,
         ];
     }

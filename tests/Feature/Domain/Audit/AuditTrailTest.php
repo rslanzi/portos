@@ -27,14 +27,14 @@ beforeEach(function (): void {
 it('records who added and removed operators and revoked credentials', function (): void {
     $this->actingAs($this->admin);
 
-    $member = app(AddOperatorAction::class)->execute($this->workspaceId, 'Nuovo', 'nuovo@example.test', 'password-lunga', WorkspaceRole::Agent);
+    $member = app(AddOperatorAction::class)->execute($this->workspaceId, 'Newcomer', 'newcomer@example.test', 'long-password', WorkspaceRole::Agent);
     app(RemoveOperatorAction::class)->execute($member->id);
     app(RevokeApiCredentialAction::class)->execute($this->saas->installation->id, $this->saas->installation->tokens()->sole()->id);
 
     $entries = AuditEntry::query()->where('actor_id', $this->admin->id)->get();
     expect($entries->pluck('action')->all())->toContain(AuditAction::OperatorAdded, AuditAction::OperatorRemoved, AuditAction::CredentialRevoked)
         ->and($entries->pluck('workspace_id')->unique()->all())->toBe([$this->workspaceId])
-        ->and($entries->toJson())->not->toContain('nuovo@example.test')->not->toContain('password-lunga');
+        ->and($entries->toJson())->not->toContain('newcomer@example.test')->not->toContain('long-password');
 });
 
 it('records sign ins', function (): void {
