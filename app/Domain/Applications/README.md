@@ -1,41 +1,41 @@
 # Applications
 
-Prodotti SaaS registrati, installazioni, credenziali API, categorie e accessi per prodotto. Non possiede clienti né ticket.
+Registered SaaS products, installations, API credentials, categories and per-product access. Owns no customers or tickets.
 
-## Linguaggio
+## Language
 
-- **Application**: prodotto SaaS. **Installation**: sua istanza/ambiente.
-- **Credenziale**: token Sanctum di un'installazione, con scope `tickets:read` e `tickets:write`.
+- **Application**: a SaaS product. **Installation**: one instance/environment of it.
+- **Credential**: a Sanctum token of an installation, with the `tickets:read` and `tickets:write` scopes.
 
-## Invarianti
+## Invariants
 
-- Una credenziale identifica una sola installazione; di essa si salva solo il digest.
-- Credenziale scaduta o revocata, o installazione, prodotto o workspace inattivi: `401`.
-- Una sessione operatore non autentica mai l'API.
-- Reparti, utenti e categorie di un prodotto appartengono al suo workspace (vincoli di database).
+- A credential identifies exactly one installation; only its digest is stored.
+- Expired or revoked credential, or inactive installation, product or workspace: `401`.
+- An operator session never authenticates the API.
+- A product's departments, users and categories belong to its workspace (database constraints).
 
-## Use case
+## Use cases
 
-- `IssueApiCredentialAction`: emette una credenziale; il token in chiaro è disponibile solo alla creazione.
-- `RevokeApiCredentialAction`: fa scadere una credenziale dell'installazione indicata.
+- `IssueApiCredentialAction`: issues a credential; the plain token is available only at creation.
+- `RevokeApiCredentialAction`: expires a credential of the given installation.
 
-L'autorizzazione di chi le invoca spetta al chiamante (`InstallationPolicy`).
+The caller authorises who invokes them (`InstallationPolicy`).
 
 ## Back office
 
-`ApplicationResource` (solo admin) con installazioni, credenziali e categorie. Use case: `SaveApplicationAction` (crea anche le categorie predefinite), `SaveInstallationAction`, `SaveCategoryAction`.
+`ApplicationResource` (admins only) with installations, credentials and categories. Use cases: `SaveApplicationAction` (also creates the default categories), `SaveInstallationAction`, `SaveCategoryAction`.
 
-## Accesso
+## Access
 
-- `AccessibleApplications`: gli admin vedono il proprio workspace; gli altri i prodotti assegnati o dei propri reparti.
+- `AccessibleApplications`: admins see their workspace; others see the products assigned to them or to their departments.
 - `ApplicationCategories`, `ApplicationSettings` (`config.tenant_sharing`).
-- Installazioni: solo admin. Categorie: lettura con il prodotto, modifica agli admin.
+- Installations: admins only. Categories: readable with the product, editable by admins.
 
-## Ingressi
+## Entry points
 
-- Middleware `ResolveInstallationScope`, dopo `auth:sanctum`: mette in request l'`InstallationScope`.
-- Limiter `support`: 600 richieste al minuto per installazione, 120 per utente.
+- `ResolveInstallationScope` middleware, after `auth:sanctum`: puts the `InstallationScope` on the request.
+- `support` limiter: 600 requests per minute per installation, 120 per user.
 
-## Decisioni
+## Decisions
 
-- [ADR-0003](../../../docs/adr/0003-filament-e-sanctum.md)
+- [ADR-0003](../../../docs/adr/0003-filament-and-sanctum.md)

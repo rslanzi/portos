@@ -1,36 +1,36 @@
 # Customers
 
-Perimetri cliente e identità esterne degli utenti dei SaaS. Non autentica nessuno: riceve il contesto dal backend del SaaS.
+Customer boundaries and external identities of SaaS users. Authenticates nobody: it receives the context from the SaaS backend.
 
-## Linguaggio
+## Language
 
-- **Customer account**: tenant esterno, o account unico di un'installazione senza tenant.
-- **External identity**: utente del SaaS dentro un account.
+- **Customer account**: an external tenant, or the single account of an installation without tenants.
+- **External identity**: a SaaS user inside an account.
 
-## Invarianti
+## Invariants
 
-- `account_key` unico per installazione: `installation` oppure `tenant:{id}`.
-- ID esterni opachi, sensibili alle maiuscole, mai uniti per email.
-- Account o identità disattivati vengono rifiutati.
+- `account_key` is unique per installation: `installation` or `tenant:{id}`.
+- External IDs are opaque, case-sensitive, never merged by email.
+- Disabled accounts or identities are rejected.
 
-## Use case
+## Use cases
 
-- `ResolveExternalIdentityAction`: trova o crea account e identità e aggiorna il profilo. Va chiamata fuori da transazioni.
+- `ResolveExternalIdentityAction`: finds or creates account and identity and updates the profile. Call it outside transactions.
 
-## Ingressi
+## Entry points
 
-- `PUT /api/v1/identity` sincronizza l'utente corrente.
-- Middleware `ResolveRequester`: dagli header `X-Support-*` al `Requester`.
+- `PUT /api/v1/identity` syncs the current user.
+- `ResolveRequester` middleware: from the `X-Support-*` headers to the `Requester`.
 
-## Accesso
+## Access
 
-- `SyncedIdentity`: cerca un utente dentro installazione e tenant.
-- `CustomerAccountPolicy`: visibile a chi vede il prodotto.
+- `SyncedIdentity`: looks up a user within installation and tenant.
+- `CustomerAccountPolicy`: visible to whoever sees the product.
 
 ## Back office
 
-`CustomerAccountResource`: elenco dei clienti visibili; gli admin li disattivano (`SetCustomerAccountActiveAction`).
+`CustomerAccountResource`: list of visible customers; admins disable them (`SetCustomerAccountActiveAction`).
 
-## Decisioni
+## Decisions
 
-- [ADR-0001](../../../docs/adr/0001-mappa-dei-bounded-context.md)
+- [ADR-0001](../../../docs/adr/0001-bounded-context-map.md)

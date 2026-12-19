@@ -22,6 +22,8 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <!-- The tests read the interface through its Italian translation. -->
+        <env name="APP_LOCALE" value="it"/>
         <env name="SCANNER_DRIVER" value=""/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>

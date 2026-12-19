@@ -13,17 +13,6 @@ use App\Domain\Applications\DTO\ApplicationData;
 
 final readonly class SaveApplicationAction
 {
-    /** Stored data, shown to customers as written. */
-    private const array DEFAULT_CATEGORIES = [
-        'technical_support' => 'Assistenza tecnica',
-        'bug_report' => 'Bug',
-        'feature_request' => 'Nuova funzionalità',
-        'commercial' => 'Commerciale',
-        'billing' => 'Fatturazione/abbonamenti',
-        'training' => 'Formazione',
-        'other' => 'Altro',
-    ];
-
     public function __construct(private RecordAuditAction $audit) {}
 
     /** A null application creates one, with the default categories. The workspace never changes. */
@@ -59,14 +48,34 @@ final readonly class SaveApplicationAction
 
     private function createDefaultCategories(Application $application): void
     {
-        foreach (array_keys(self::DEFAULT_CATEGORIES) as $position => $key) {
+        $labels = $this->defaultCategoryLabels();
+
+        foreach (array_keys($labels) as $position => $key) {
             $category = new Category;
             $category->application_id = $application->id;
             $category->workspace_id = $application->workspace_id;
             $category->key = $key;
-            $category->label = self::DEFAULT_CATEGORIES[$key];
+            $category->label = $labels[$key];
             $category->sort_order = $position;
             $category->save();
         }
+    }
+
+    /**
+     * Stored data, shown to customers as written: in the language of the installation at creation time.
+     *
+     * @return array<string, string>
+     */
+    private function defaultCategoryLabels(): array
+    {
+        return [
+            'technical_support' => __('Technical support'),
+            'bug_report' => __('Bug'),
+            'feature_request' => __('New feature'),
+            'commercial' => __('Sales'),
+            'billing' => __('Billing and subscriptions'),
+            'training' => __('Training'),
+            'other' => __('Other'),
+        ];
     }
 }

@@ -159,5 +159,12 @@
     "Most urgent first, then the longest waiting.": "Prima i più urgenti, poi quelli fermi da più tempo.",
     "All caught up": "Tutto gestito",
     "No ticket is waiting for the team.": "Nessun ticket aspetta il team.",
-    "No messages yet": "Ancora nessun messaggio"
+    "No messages yet": "Ancora nessun messaggio",
+    "Technical support": "Assistenza tecnica",
+    "Bug": "Bug",
+    "New feature": "Nuova funzionalità",
+    "Sales": "Commerciale",
+    "Billing and subscriptions": "Fatturazione/abbonamenti",
+    "Training": "Formazione",
+    "Other": "Altro"
 }

@@ -57,6 +57,16 @@ it('creates a product with default categories, departments and operators', funct
         ->and(Category::query()->where('application_id', $application->id)->count())->toBe(7);
 });
 
+it('writes the default categories in the language of the installation', function (string $locale, string $label): void {
+    app()->setLocale($locale);
+
+    Livewire::test(CreateApplication::class)
+        ->fillForm(['workspace_id' => $this->workspace->id, 'name' => 'New', 'slug' => 'new'])
+        ->call('create')->assertHasNoFormErrors();
+
+    expect(Category::query()->where('key', 'technical_support')->sole()->label)->toBe($label);
+})->with([['en', 'Technical support'], ['it', 'Assistenza tecnica']]);
+
 it('rejects another workspace and a duplicate slug', function (): void {
     Livewire::test(CreateApplication::class)
         ->fillForm(['workspace_id' => $this->foreign->workspace_id, 'name' => 'X', 'slug' => 'x'])

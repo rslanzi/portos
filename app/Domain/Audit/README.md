@@ -1,11 +1,11 @@
 # Audit
 
-Registro in sola aggiunta: accessi, operatori, credenziali, configurazione, clienti, download degli operatori, file infetti.
+Append-only log: sign-ins, operators, credentials, configuration, customers, operator downloads, infected files.
 
-- Entry point: `RecordAuditAction`, chiamata dagli altri moduli nella loro transazione.
-- Contiene solo identificativi e valori di enum, mai nomi, indirizzi o contenuti.
-- Contratto richiesto: `AuditScopeContract` (quali workspace può leggere un utente), implementato da `Workspaces`.
-- Non dipende da nessun altro modulo.
-- Back office: `AuditEntryResource`, sola lettura, amministratori del workspace.
+- Entry point: `RecordAuditAction`, called by the other modules inside their transaction.
+- Holds only identifiers and enum values, never names, addresses or content.
+- Required contract: `AuditScopeContract` (which workspaces a user may read), implemented by `Workspaces`.
+- Depends on no other module.
+- Back office: `AuditEntryResource`, read-only, workspace administrators.
 
-Decisione: [ADR-0006](../../../docs/adr/0006-notifiche-audit-e-scansione.md).
+Decision: [ADR-0006](../../../docs/adr/0006-notifications-audit-and-scanning.md).

@@ -1,36 +1,35 @@
 # Workspaces
 
-Organizzazioni che erogano l'assistenza, con operatori, ruoli e reparti. Non possiede prodotti né clienti.
+Organisations that provide support, with operators, roles and departments. Owns no products or customers.
 
-## Linguaggio
+## Language
 
-- **Workspace**: organizzazione di assistenza, non l'azienda cliente del SaaS.
-- **Membro**: operatore (`App\Models\User`) con un ruolo: `agent`, `department_manager`, `admin`.
-- **Reparto**: coda di lavoro del workspace.
+- **Workspace**: a support organisation, not the SaaS's customer company.
+- **Member**: an operator (`App\Models\User`) with a role: `agent`, `department_manager`, `admin`.
+- **Department**: a work queue of the workspace.
 
-## Invarianti
+## Invariants
 
-- Un utente ha un solo ruolo per workspace.
-- Un reparto contiene solo membri del suo workspace (vincolo di database).
-- Le membership di workspace inattivi non concedono nulla, incluso l'accesso al back office.
+- A user has one role per workspace.
+- A department contains only members of its workspace (database constraint).
+- Memberships of inactive workspaces grant nothing, back office access included.
 
-## Use case
+## Use cases
 
 - `AddOperatorAction`, `ChangeOperatorRoleAction`, `RemoveOperatorAction`, `SaveDepartmentAction`.
-- Un workspace conserva sempre almeno un amministratore.
-
+- A workspace always keeps at least one administrator.
 - `CreateWorkspaceAction` (`support:create-workspace`), `ResetMultiFactorAction` (`support:reset-mfa`), `RecordSignInAction`.
-- Fornisce `AuditScopeContract` ad `Audit`.
+- Provides `AuditScopeContract` to `Audit`.
 
 ## Back office
 
-`OperatorResource` e `DepartmentResource`, solo admin.
+`OperatorResource` and `DepartmentResource`, admins only.
 
-## Accesso
+## Access
 
-- `WorkspaceMemberships`: membership valide e ruolo di un utente.
-- `WorkspacePolicy`, `DepartmentPolicy`: lettura ai membri, modifica agli admin.
+- `WorkspaceMemberships`: a user's valid memberships and role.
+- `WorkspacePolicy`, `DepartmentPolicy`: members read, admins edit.
 
-## Decisioni
+## Decisions
 
-- [ADR-0001](../../../docs/adr/0001-mappa-dei-bounded-context.md)
+- [ADR-0001](../../../docs/adr/0001-bounded-context-map.md)

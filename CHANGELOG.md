@@ -8,6 +8,7 @@ Every pull request with a change users, operators or other developers notice add
 
 ### Added
 
+- Open source under AGPL-3.0-or-later, with contribution and security policies.
 - Back office: named Portos, new look with its own theme; inbox queues with counters (open, mine, to assign, waiting, resolved, all); menu badge for tickets to assign; dashboard counters that open the matching list and a "To handle" table.
 - Operators that belong to an active workspace can sign in to the back office at `/admin`.
 - Data model for workspaces, departments, products, installations, categories, customer accounts and external identities, with demo data (`db:seed`).
@@ -28,6 +29,8 @@ Every pull request with a change users, operators or other developers notice add
 - Ticket workflow with history; resolved tickets close automatically after seven days without activity. Requires a queue worker and the scheduler.
 
 ### Changed
+
+- **BREAKING** The default language is now English: set `APP_LOCALE=it` to keep Italian. New products get their default categories in the configured language.
 
 - Back office: the ticket page shows the conversation beside the details, replies open in a side panel, assignment, priority and state are under "Manage"; the menu is grouped. Resolved tickets no longer count as unassigned. Deploys must run `npm run build`.
 

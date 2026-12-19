@@ -1,45 +1,45 @@
 # Tickets
 
-Ciclo di vita del ticket: conversazione, allegati, storico, letture, idempotenza. Non possiede prodotti né identità.
+Ticket life cycle: conversation, attachments, history, read receipts, idempotency. Owns no products or identities.
 
-## Linguaggio
+## Language
 
-- **Requester**: identità esterna che ha aperto il ticket.
-- **Referente**: utente dello stesso tenant autorizzato dal SaaS a leggere i ticket condivisi (`visibility=tenant`).
-- **Upload**: allegato non ancora legato a un messaggio; scade dopo 24 ore.
+- **Requester**: the external identity that opened the ticket.
+- **Company contact**: a user of the same tenant allowed by the SaaS to read shared tickets (`visibility=tenant`).
+- **Upload**: an attachment not yet linked to a message; expires after 24 hours.
 
-## Invarianti
+## Invariants
 
-- Transizioni solo in `TicketStateMachine`; un ticket `closed` non si modifica.
-- Il cliente non scrive su `resolved` o `closed`; un `resolved` si riapre solo esplicitamente.
-- `reference` progressiva per workspace.
-- Note interne e loro allegati non escono verso il cliente.
-- Ogni lettura cliente parte da `CustomerTickets`.
+- Transitions only in `TicketStateMachine`; a `closed` ticket cannot change.
+- The customer cannot write on `resolved` or `closed`; a `resolved` ticket is reopened only explicitly.
+- `reference` is sequential per workspace.
+- Internal notes and their attachments never reach the customer.
+- Every customer read starts from `CustomerTickets`.
 
-## Use case
+## Use cases
 
-- Cliente: `CreateTicketAction`, `PostCustomerMessageAction`, `ReopenTicketAction`, `StoreUploadAction`, `MarkTicketReadAction`.
-- Operatore (il chiamante autorizza con `TicketPolicy`): `PostAgentMessageAction`, `ChangeTicketStateAction`, `ChangeTicketPriorityAction`, `AssignTicketAction`.
-- Sistema: `CloseResolvedTicketsAction` (7 giorni senza azioni), `PurgeExpiredDataAction`; job orari.
+- Customer: `CreateTicketAction`, `PostCustomerMessageAction`, `ReopenTicketAction`, `StoreUploadAction`, `MarkTicketReadAction`.
+- Operator (the caller authorises with `TicketPolicy`): `PostAgentMessageAction`, `ChangeTicketStateAction`, `ChangeTicketPriorityAction`, `AssignTicketAction`.
+- System: `CloseResolvedTicketsAction` (7 days without activity), `PurgeExpiredDataAction`; hourly jobs.
 
-## Allegati
+## Attachments
 
-`AttachmentScannerContract`: verdetto `clean` o `infected`, oppure `ScannerUnavailableException` e il file resta `pending`. Implementazioni `ClamAvScanner` e `UnavailableScanner`; `ScanPendingAttachmentsJob` riprova ogni 5 minuti. Un file infetto viene cancellato.
+`AttachmentScannerContract`: a `clean` or `infected` verdict, or `ScannerUnavailableException` and the file stays `pending`. Implementations `ClamAvScanner` and `UnavailableScanner`; `ScanPendingAttachmentsJob` retries every 5 minutes. An infected file is deleted.
 
-Eventi per gli altri moduli: `TicketOpened`, `CustomerReplied`, `AgentReplied`, `TicketAssigned`, dopo il commit.
+Events for other modules: `TicketOpened`, `CustomerReplied`, `AgentReplied`, `TicketAssigned`, after commit.
 
 ## Back office
 
-`TicketResource` (inbox a code `TicketQueue` e dettaglio), `TicketStats` e `NeedsAttention` in `app/Filament`. Gli elenchi partono da `OperatorTickets` (`inQueue`, `needingAction`); `TakeChargeAction` assegna e avvia la lavorazione. Download operatori: `back-office/attachments/{attachment}/download`.
+`TicketResource` (inbox with `TicketQueue` queues and detail), `TicketStats` and `NeedsAttention` in `app/Filament`. Lists start from `OperatorTickets` (`inQueue`, `needingAction`); `TakeChargeAction` assigns and starts the work. Operator downloads: `back-office/attachments/{attachment}/download`.
 
-## Eventi
+## Events
 
-Nessun evento di dominio: arriveranno con `Notifications`. Lo storico è in `ticket_events`.
+Ticket history is stored in `ticket_events`.
 
-## Ingressi
+## Entry points
 
-API `/api/v1`: [contratto](../../../docs/openapi.yaml).
+API `/api/v1`: [contract](../../../docs/openapi.yaml).
 
-## Decisioni
+## Decisions
 
-- [ADR-0004](../../../docs/adr/0004-contratto-api-widget.md)
+- [ADR-0004](../../../docs/adr/0004-widget-api-contract.md)

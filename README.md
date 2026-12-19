@@ -1,35 +1,52 @@
-# Support Desk
+# Portos
 
-Help desk centralizzato per più prodotti SaaS. Specifica in [docs](docs/piano-support-desk-laravel.md), [architettura](docs/architecture.md), [stato](IMPLEMENTATION_STATUS.md).
+Open source help desk for teams that run more than one SaaS product: one inbox, with each product's customers kept apart.
 
-## Avvio in locale
+SaaS applications built with Laravel connect through the `support-sdk` package, which adds a support widget and talks to Portos server to server ([API contract](docs/openapi.yaml)).
 
-Richiede Docker.
+> Early stage: not yet used in production.
+
+## Features
+
+- Ticket inbox with queues, assignment, priority, internal notes and history.
+- Several workspaces, products and installations, with isolated customer accounts.
+- Attachments scanned with ClamAV, email notifications, audit log.
+- Mandatory second factor for operators.
+
+## Run it locally
+
+Requires Docker, PHP 8.6 and Composer, and Node.js 22.
 
 ```bash
+composer install
 cp .env.example .env
 vendor/bin/sail up -d
 vendor/bin/sail artisan key:generate
 vendor/bin/sail artisan migrate --seed
+npm install && npm run build
 ```
 
-Al primo clone installare prima le dipendenze Composer. Back office: `http://localhost/admin`.
+The interface is in English; set `APP_LOCALE=it` in `.env` for Italian.
 
-Operatori demo (solo sviluppo, password `password`): `admin@alfa.example.test`, `agent@alfa.example.test`, `admin@beta.example.test`, `agent@beta.example.test`.
+Open `http://localhost/admin`. Demo operators (development only, password `password`): `admin@alfa.example.test`, `agent@alfa.example.test`, `admin@beta.example.test`, `agent@beta.example.test`.
 
-## Controlli
-
-```bash
-vendor/bin/sail composer fix          # Rector, Pint, PHPStan, test
-vendor/bin/sail composer check        # sola lettura, con coverage
-vendor/bin/sail composer test:mutate  # mutation testing
-```
-
-## Processi in background
-
-Email, scansione allegati, chiusura automatica e pulizie richiedono scheduler e worker (per la produzione: [runbook](docs/runbook.md)):
+Emails, attachment scanning and automatic closing also need:
 
 ```bash
-vendor/bin/sail artisan schedule:work
 vendor/bin/sail artisan queue:work
+vendor/bin/sail artisan schedule:work
 ```
+
+For production see the [runbook](docs/runbook.md). Never seed demo data there.
+
+## Documentation
+
+[Architecture](docs/architecture.md), [decisions](docs/adr/README.md), [development plan](docs/development-plan.md), [changelog](CHANGELOG.md).
+
+## Contributing and security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities as described in [SECURITY.md](SECURITY.md), not in public issues.
+
+## License
+
+[GNU Affero General Public License v3.0 or later](LICENSE).

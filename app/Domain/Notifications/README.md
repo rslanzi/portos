@@ -1,16 +1,16 @@
 # Notifications
 
-Email a operatori e richiedenti in reazione agli eventi di `Tickets`.
+Emails to operators and requesters in reaction to `Tickets` events.
 
-| Evento | Destinatario |
+| Event | Recipient |
 | --- | --- |
-| `TicketOpened` | operatori del prodotto |
-| `CustomerReplied` | assegnatario, altrimenti operatori del prodotto |
-| `TicketAssigned` | nuovo assegnatario, se diverso da chi assegna |
-| `AgentReplied` | richiedente |
+| `TicketOpened` | the product's operators |
+| `CustomerReplied` | the assignee, otherwise the product's operators |
+| `TicketAssigned` | the new assignee, when different from who assigns |
+| `AgentReplied` | the requester |
 
-- Una consegna per evento e destinatario (`notification_deliveries`), senza indirizzi né contenuti.
-- Accesso, stato dell'utente e indirizzo si verificano all'invio; altrimenti `skipped`.
-- Le email riportano solo il riferimento del ticket. Le note interne non generano email al cliente.
+- One delivery per event and recipient (`notification_deliveries`), with no addresses or content.
+- Access, user status and address are checked at send time; otherwise `skipped`.
+- Emails carry only the ticket reference. Internal notes never email the customer.
 
-Decisione: [ADR-0006](../../../docs/adr/0006-notifiche-audit-e-scansione.md).
+Decision: [ADR-0006](../../../docs/adr/0006-notifications-audit-and-scanning.md).

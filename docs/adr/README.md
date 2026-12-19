@@ -6,9 +6,10 @@ The Status column copies the `Status` line of each ADR file and changes only whe
 
 | ADR | Title | Status | Date |
 | --- | --- | --- | --- |
-| [0001](0001-mappa-dei-bounded-context.md) | Mappa dei bounded context | Accepted | 2026-12-18 |
-| [0002](0002-mysql.md) | MySQL come unico database | Accepted | 2026-12-18 |
-| [0003](0003-filament-e-sanctum.md) | Filament per il back office, Sanctum per le installazioni | Proposed | 2026-12-18 |
-| [0004](0004-contratto-api-widget.md) | Contratto dell'API per il widget | Proposed | 2026-12-18 |
-| [0005](0005-support-sdk-repository-separato.md) | support-sdk in un repository separato | Proposed | 2026-12-18 |
-| [0006](0006-notifiche-audit-e-scansione.md) | Notifiche, audit, MFA e scansione allegati | Proposed | 2026-12-18 |
+| [0001](0001-bounded-context-map.md) | Bounded context map | Accepted | 2026-12-18 |
+| [0002](0002-mysql-only.md) | MySQL as the only database | Accepted | 2026-12-18 |
+| [0003](0003-filament-and-sanctum.md) | Filament for the back office, Sanctum for installations | Proposed | 2026-12-18 |
+| [0004](0004-widget-api-contract.md) | Widget API contract | Proposed | 2026-12-18 |
+| [0005](0005-support-sdk-separate-repository.md) | support-sdk in a separate repository | Proposed | 2026-12-18 |
+| [0006](0006-notifications-audit-and-scanning.md) | Notifications, audit, MFA and attachment scanning | Proposed | 2026-12-18 |
+| [0007](0007-open-source.md) | Portos as open source | Proposed | 2026-12-19 |

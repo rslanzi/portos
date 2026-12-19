@@ -24,13 +24,13 @@ use App\Domain\Workspaces\Database\Factories\WorkspaceMemberFactory;
 final class DatabaseSeeder extends Seeder
 {
     private const array CATEGORIES = [
-        'technical_support' => 'Assistenza tecnica',
+        'technical_support' => 'Technical support',
         'bug_report' => 'Bug',
-        'feature_request' => 'Nuova funzionalità',
-        'commercial' => 'Commerciale',
-        'billing' => 'Fatturazione/abbonamenti',
-        'training' => 'Formazione',
-        'other' => 'Altro',
+        'feature_request' => 'New feature',
+        'commercial' => 'Sales',
+        'billing' => 'Billing and subscriptions',
+        'training' => 'Training',
+        'other' => 'Other',
     ];
 
     public function run(): void
@@ -45,7 +45,7 @@ final class DatabaseSeeder extends Seeder
             $this->seedOperator("admin@{$slug}.example.test", $workspace, WorkspaceRole::Admin);
             $agent = $this->seedOperator("agent@{$slug}.example.test", $workspace, WorkspaceRole::Agent);
 
-            $department = DepartmentFactory::new()->for($workspace)->createOne(['name' => 'Supporto']);
+            $department = DepartmentFactory::new()->for($workspace)->createOne(['name' => 'Support']);
             $department->users()->attach($agent, ['workspace_id' => $workspace->id]);
 
             $this->seedApplications($workspace, $department->id);

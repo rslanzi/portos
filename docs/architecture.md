@@ -1,46 +1,46 @@
-# Architettura
+# Architecture
 
-Support Desk è un help desk centralizzato per più prodotti SaaS: un monolite Laravel modulare (l'**Hub**, questo repository), con database proprio, API REST versionate, back office per gli operatori e worker per i processi asincroni. I SaaS vi accedono tramite il package Composer `support-sdk`, mai dal database. Specifica completa: [piano di sviluppo](piano-support-desk-laravel.md).
+Portos (Support Desk) is a centralised help desk for several SaaS products: a modular Laravel monolith (the **Hub**, this repository) with its own database, a versioned REST API, a back office for operators and workers for asynchronous processing. The SaaS products reach it through the `support-sdk` Composer package, never through the database. Full specification: [development plan](development-plan.md).
 
-> **Stato:** implementate le fasi 1-5 (`Workspaces`, `Applications`, `Customers`, `Tickets`, `Notifications`, `Audit`, back office e `support-sdk`); non ancora rilasciato; il resto è pianificato. Vedi [stato di avanzamento](../IMPLEMENTATION_STATUS.md). Le motivazioni sono negli [ADR](adr/README.md).
+> **Status:** phases 1-5 implemented (`Workspaces`, `Applications`, `Customers`, `Tickets`, `Notifications`, `Audit`, back office and `support-sdk`); not released yet; the rest is planned. See [implementation status](../IMPLEMENTATION_STATUS.md). The reasons are in the [ADRs](adr/README.md).
 
-## Contesto di sistema
+## System context
 
 ```mermaid
 flowchart LR
-    U[Utente nel SaaS] --> W["Widget (support-sdk)"]
-    W --> S[Backend del SaaS]
+    U[User in the SaaS] --> W["Widget (support-sdk)"]
+    W --> S[SaaS backend]
     S -->|"HTTPS, API v1"| H[Hub]
-    O[Operatore] --> B[Back office]
+    O[Operator] --> B[Back office]
     B --> H
     H --> D[(MySQL 8.4)]
-    H --> F[Storage privato]
+    H --> F[Private storage]
     H --> Q[Queue]
 ```
 
-Il browser non parla mai direttamente con l'Hub. Il backend del SaaS è il confine fiduciario per l'identità esterna: la ricava dall'utente autenticato e dal tenant autorizzato. Se l'Hub non è raggiungibile, il SaaS continua a funzionare.
+The browser never talks to the Hub directly. The SaaS backend is the trust boundary for the external identity: it derives it from the authenticated user and the authorised tenant. If the Hub is unreachable, the SaaS keeps working.
 
-## Moduli
+## Modules
 
-| Modulo | Possiede | Tabelle principali | Fase |
+| Module | Owns | Main tables | Phase |
 | --- | --- | --- | --- |
-| [`Workspaces`](../app/Domain/Workspaces/README.md) | organizzazioni di assistenza, membri, ruoli, reparti | `workspaces`, `workspace_users`, `departments`, `department_users` | P0 |
-| [`Applications`](../app/Domain/Applications/README.md) | prodotti, installazioni, credenziali, categorie, accessi per prodotto | `applications`, `installations`, `personal_access_tokens`, `categories`, `application_departments`, `application_users` | P0 |
-| [`Customers`](../app/Domain/Customers/README.md) | perimetri cliente e identità esterne | `customer_accounts`, `external_identities` | P0 |
-| [`Tickets`](../app/Domain/Tickets/README.md) | ciclo di vita del ticket, conversazione, allegati, storico | `tickets`, `ticket_messages`, `attachments`, `ticket_events`, `ticket_read_receipts`, `ticket_sequences`, `idempotency_keys` | P0 |
-| `Notifications` | email e avvisi agli interessati | `notifications` | P0 |
-| `Audit` | registro di accessi sensibili, revoche e azioni amministrative | `audit_logs` | P0 |
-| `KnowledgeBase` | articoli per prodotto, versione e lingua | `knowledge_articles` | P1 |
-| `Feedback` | feature, voti, roadmap, changelog di prodotto | `features`, `feature_votes`, `feature_tickets` | P1 |
-| `Sla` | policy, calendari, scadenze, violazioni | `sla_policies`, `sla_instances` | P1 |
-| `Integrations` | webhook, issue esterne, email in ingresso | `webhook_endpoints`, `webhook_deliveries`, `integration_links` | P1/P2 |
-| `Ai` | suggerimenti e ricerca assistita, opt-in | da definire | P2 |
+| [`Workspaces`](../app/Domain/Workspaces/README.md) | support organisations, members, roles, departments | `workspaces`, `workspace_users`, `departments`, `department_users` | P0 |
+| [`Applications`](../app/Domain/Applications/README.md) | products, installations, credentials, categories, per-product access | `applications`, `installations`, `personal_access_tokens`, `categories`, `application_departments`, `application_users` | P0 |
+| [`Customers`](../app/Domain/Customers/README.md) | customer boundaries and external identities | `customer_accounts`, `external_identities` | P0 |
+| [`Tickets`](../app/Domain/Tickets/README.md) | ticket life cycle, conversation, attachments, history | `tickets`, `ticket_messages`, `attachments`, `ticket_events`, `ticket_read_receipts`, `ticket_sequences`, `idempotency_keys` | P0 |
+| `Notifications` | emails and alerts to the people concerned | `notifications` | P0 |
+| `Audit` | log of sensitive access, revocations and administrative actions | `audit_logs` | P0 |
+| `KnowledgeBase` | articles per product, version and language | `knowledge_articles` | P1 |
+| `Feedback` | features, votes, roadmap, product changelog | `features`, `feature_votes`, `feature_tickets` | P1 |
+| `Sla` | policies, calendars, deadlines, breaches | `sla_policies`, `sla_instances` | P1 |
+| `Integrations` | webhooks, external issues, inbound email | `webhook_endpoints`, `webhook_deliveries`, `integration_links` | P1/P2 |
+| `Ai` | suggestions and assisted search, opt-in | to be defined | P2 |
 
-`App\Models\User` è l'operatore; la sua appartenenza a un workspace è in `Workspaces`.
+`App\Models\User` is the operator; their membership of a workspace lives in `Workspaces`.
 
-## Comunicazione tra moduli
+## Communication between modules
 
-Le frecce vanno dal modulo che dipende a quello da cui dipende. `Audit` è omesso: ogni modulo lo chiama direttamente, nella stessa transazione, e non dipende da nessuno.
+Arrows go from the dependent module to the module it depends on. `Audit` is omitted: every module calls it directly, in the same transaction, and it depends on nobody.
 
 ```mermaid
 flowchart LR
@@ -49,72 +49,72 @@ flowchart LR
     Tickets --> Workspaces
     Tickets --> Applications
     Tickets --> Customers
-    Notifications -- "eventi di Tickets (da definire)" --> Tickets
-    Notifications -- "destinatari" --> Workspaces
-    Notifications -- "destinatari" --> Customers
+    Notifications -- "Tickets events" --> Tickets
+    Notifications -- "recipients" --> Workspaces
+    Notifications -- "recipients" --> Customers
 ```
 
-- Letture tra moduli: tramite le Query (e le relazioni Eloquent) del modulo proprietario, nel verso delle frecce.
-- Scritture: mai in un altro modulo; si reagisce ai suoi eventi, emessi dopo il commit.
-- Contratti: nessuno all'avvio. Si introducono quando serve invertire una dipendenza.
-- Creazione ticket, primo messaggio ed evento di storico: un'unica transazione in `Tickets`.
-- `tickets.impact` (`low`, `medium`, `high`, nullable) lo indica il cliente; `priority` resta all'operatore.
-- Un `resolved` passa a `closed` per mano dell'operatore o dopo 7 giorni senza nuove azioni. Prima di allora il cliente può riaprirlo, solo con la richiesta esplicita; rispondere non basta.
-- Le note interne non generano eventi che raggiungono il cliente.
+- Reads across modules: through the owning module's Queries (and Eloquent relations), in the direction of the arrows.
+- Writes: never in another module; react to its events, dispatched after commit.
+- Contracts: introduced when a dependency must be inverted.
+- Ticket creation, first message and history event: a single transaction in `Tickets`.
+- `tickets.impact` (`low`, `medium`, `high`, nullable) is given by the customer; `priority` stays with the operator.
+- A `resolved` ticket becomes `closed` by the operator or after 7 days without activity. Until then the customer can reopen it, only with an explicit request; replying is not enough.
+- Internal notes generate no events that reach the customer.
 
-## Superfici di ingresso
+## Entry surfaces
 
-| Superficie | Autenticazione | Codice |
+| Surface | Authentication | Code |
 | --- | --- | --- |
-| API widget `/api/v1` | credenziale di installazione + contesto utente | `app/Domain/{Context}/Http`, `Routes/api.php` |
-| Back office | sessione operatore, MFA prima della produzione | `app/Filament/.../{Context}` (Filament, pannello `/admin`) |
+| Widget API `/api/v1` | installation credential + user context | `app/Domain/{Context}/Http`, `Routes/api.php` |
+| Back office | operator session, MFA required in production | `app/Filament/.../{Context}` (Filament, `/admin` panel) |
 
-Endpoint e regole del contratto: sezione 6 del piano; lo schema formale è in [openapi.yaml](openapi.yaml).
+Endpoints and contract rules: section 6 of the plan; the formal schema is in [openapi.yaml](openapi.yaml).
 
-## Autorizzazione e isolamento
+## Authorisation and isolation
 
 ```
 Workspace → Application → Installation → Customer account → External identity
 ```
 
-- L'API ricava workspace, applicazione e installazione dalla credenziale.
-- L'accesso del cliente è limitato ai propri ticket; la vista di tenant richiede un permesso esplicito trasmesso dal SaaS.
-- L'accesso dell'operatore è limitato a workspace, prodotti e reparti assegnati.
-- Le policy stanno nel modulo del modello; le Query applicano lo scope anche a elenchi, conteggi e ricerche.
+- The API derives workspace, application and installation from the credential.
+- Customer access is limited to their own tickets; the tenant view requires an explicit permission sent by the SaaS.
+- Operator access is limited to assigned workspaces, products and departments.
+- Policies live in the model's module; Queries apply the scope to lists, counts and searches too.
 
 ## Shared kernel
 
-`app/Domain/Shared`, solo ciò che usano più moduli:
+`app/Domain/Shared`, only what several modules use:
 
-- eccezione di dominio di base (con status e codice per l'API);
-- DTO immutabile con lo scope della richiesta (workspace, applicazione, installazione).
+- base domain exception (with status and code for the API);
+- immutable DTO with the request scope (workspace, application, installation).
 
-Stati, priorità e tipi di autore appartengono a `Tickets`. Il formato degli errori API è in `app/Http/ApiErrorRenderer`, registrato in `bootstrap/app.php`.
+States, priorities and author kinds belong to `Tickets`. The API error format is in `app/Http/ApiErrorRenderer`, registered in `bootstrap/app.php`.
 
-## Processi asincroni
+## Asynchronous processing
 
-Queue su database e polling controllato nell'MVP: notifiche, scansione allegati, chiusura automatica (scheduler), pulizia degli upload scaduti e delle chiavi di idempotenza. I job sono idempotenti e partono dopo il commit. Redis e realtime solo se le misure lo richiedono.
+Database queue and controlled polling in the MVP: notifications, attachment scanning, automatic closing (scheduler), cleanup of expired uploads and idempotency keys. Jobs are idempotent and start after commit. Redis and realtime only if measurements require them.
 
-## Servizi esterni
+## External services
 
-| Servizio | Usato da | Dietro contratto |
+| Service | Used by | Behind a contract |
 | --- | --- | --- |
-| Provider email | `Notifications` | Mail/Notification di Laravel |
-| Object storage compatibile S3 (locale in sviluppo) | `Tickets` | filesystem di Laravel |
-| Scanner anti-malware (non ancora integrato) | `Tickets` | da definire |
-| Tracker issue, Sentry (P1/P2) | `Integrations` | da definire |
-| Provider AI (P2) | `Ai` | da definire |
+| Email provider | `Notifications` | Laravel Mail/Notification |
+| S3-compatible object storage (local in development) | `Tickets` | Laravel filesystem |
+| ClamAV anti-malware scanner | `Tickets` | `AttachmentScannerContract` |
+| Issue tracker, Sentry (P1/P2) | `Integrations` | to be defined |
+| AI provider (P2) | `Ai` | to be defined |
 
 ## support-sdk
 
-Package Composer `rslanzi/saas-support-sdk`, in un repository separato ([ADR-0005](adr/0005-support-sdk-repository-separato.md)): client HTTP, resolver di utente e tenant, componenti Blade/Livewire, configurazione e test. Non ha un database dei ticket e non espone il token al browser. Il legame con l'Hub è il solo contratto API v1.
+Composer package `rslanzi/saas-support-sdk`, in a separate repository ([ADR-0005](adr/0005-support-sdk-separate-repository.md)): HTTP client, user and tenant resolvers, Blade/Livewire components, configuration and tests. It has no ticket database and never exposes the token to the browser. The only tie to the Hub is the API v1 contract.
 
-## Decisioni aperte
+## Open decisions
 
-| Tema | Stato attuale |
+| Topic | Current state |
 | --- | --- |
-| Distribuzione dell'SDK | repository Git privato o registro Composer |
-| Infrastruttura | hosting, storage, provider email, scanner |
-| Policy di prodotto | conservazione dati, regole di assegnazione, visibilità di tenant |
+| SDK distribution | public Git repository and Composer registry to be set up |
+| Infrastructure | hosting, storage, email provider |
+| Product policy | data retention, assignment rules, tenant visibility |
 
-Elenco completo: sezione 13 del piano.
+Full list: section 13 of the plan.

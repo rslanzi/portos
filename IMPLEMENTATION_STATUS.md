@@ -1,38 +1,37 @@
-# Stato di avanzamento
+# Implementation status
 
-Ultimo aggiornamento: 2026-12-18.
+Last updated: 2026-12-19.
 
-## Completato
+## Done
 
-- Fase 1, fondazioni: workspace, prodotti, installazioni, clienti, ruoli, credenziali, seed, login operatore.
-- Fase 2, ticket end-to-end lato server: API v1, workflow, messaggi, eventi, idempotenza, allegati, chiusura automatica, policy operatore.
+- Phase 1, foundations: workspaces, products, installations, customers, roles, credentials, seeds, operator sign-in.
+- Phase 2, server-side end-to-end tickets: API v1, workflow, messages, events, idempotency, attachments, automatic closing, operator policies.
+- Phase 3, back office: dashboard, inbox, detail, notes, attachments, assignment, configuration, credentials.
+- Phase 4: package `rslanzi/saas-support-sdk` in `../saas-support-sdk` (widget, client, resolvers, guide). Contract checked by hand against the Hub.
+- Phase 5: notifications, ClamAV scanning (tried with the EICAR file), MFA, audit, operational commands, CI with MySQL, runbook, database restore tried locally.
 
-- Fase 3, back office: dashboard, inbox, dettaglio, note, allegati, assegnazioni, configurazione, credenziali.
-- Fase 4: package `rslanzi/saas-support-sdk` in `../support-sdk` (widget, client, resolver, guida). Contratto verificato a mano contro l'Hub.
-- Fase 5: notifiche, scansione ClamAV (provata con file EICAR), MFA, audit, comandi operativi, CI con MySQL, runbook, restore del database provato in locale.
+## Known limitations
 
-## Limiti noti
+- Local pilot on an external management application (2026-12-19, branch `feat/support-widget`): opening, replying, attachments and isolation between tenants tried; not published and not in CI.
+- Demo application and browser test only local: results in `docs/runbook.md`.
+- The back office is named Portos; the email sender still uses `APP_NAME`. Trademark not checked yet.
+- Phase 5 gate not closed: pilot release not approved, checklist in `docs/runbook.md`.
+- CI updated but never run. No automated deployment.
+- Restore tried only locally; encrypted backups not tried. Latency and 5xx not monitored.
+- No Settings screen, no platform administrator.
+- Notifications go to all operators of the product, not only the department; no preference to turn them off.
+- Audit entries and deliveries have no retention limit.
+- SDK: no CI, Rector or coverage; unread counter limited to the 25 most recent tickets; no links to guides.
+- List inbox and separate detail page, not the two-pane inbox of the plan.
+- Categories and installations are managed inside the product, with no menu entry of their own.
+- Removing an operator leaves their tickets assigned to them.
+- A newly issued credential goes through the session to be shown once.
+- Concurrency not tried with parallel requests.
 
-- Pilota locale su un gestionale esterno (2026-12-19, branch `feat/support-widget`): apertura, risposta, allegati e isolamento tra tenant provati; non pubblicato né in CI.
-- Gestionale demo e prova da browser solo in locale: esito in `docs/runbook.md`.
-- Il back office si chiama Portos; il mittente delle email usa ancora `APP_NAME`. Marchio non ancora verificato.
-- Gate di fase 5 non chiuso: rilascio pilota non approvato, checklist in `docs/runbook.md`.
-- CI aggiornata ma non eseguita. Nessuna procedura di deploy automatica.
-- Restore provato solo in locale; backup cifrati non provati. Latenza e 5xx non monitorati.
-- Nessuna schermata Impostazioni, nessun amministratore di piattaforma.
-- Notifiche per tutti gli operatori del prodotto, non solo del reparto; nessuna preferenza per disattivarle.
-- Audit e consegne senza scadenza di conservazione.
-- SDK: nessuna CI, Rector o coverage; contatore non letti sui soli 25 ticket più recenti; nessun link alle guide.
-- Inbox a elenco e pagina di dettaglio, non a due colonne come nel piano.
-- Categorie e installazioni si gestiscono dentro il prodotto, senza voce di menu propria.
-- Rimuovendo un operatore, i suoi ticket restano assegnati a lui.
-- La credenziale appena emessa passa dalla sessione per essere mostrata una volta.
-- Concorrenza non provata con richieste parallele.
+## Next steps
 
-## Prossimi passi
+- Close the go-live checklist (`docs/runbook.md`).
 
-- Chiudere la checklist di go-live (`docs/runbook.md`).
+## Decisions
 
-## Decisioni
-
-Vedi [docs/adr](docs/adr/README.md). ADR-0003 e ADR-0004 in attesa di accettazione.
+See [docs/adr](docs/adr/README.md). ADR-0003 and later, except accepted ones, await acceptance.
