@@ -7,6 +7,7 @@ namespace App\Filament\Resources\Tickets\Pages;
 use Closure;
 use Override;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use App\Filament\Support\Operator;
 use App\Domain\Tickets\Models\Ticket;
 use Filament\Forms\Components\Select;
@@ -42,78 +43,91 @@ final class ViewTicket extends ViewRecord
 
     public function getTitle(): string
     {
-        return "{$this->ticket()->reference} · {$this->ticket()->subject}";
+        return $this->ticket()->subject;
+    }
+
+    public function getSubheading(): string
+    {
+        return "{$this->ticket()->reference}, {$this->ticket()->account->displayName()}";
     }
 
     protected function getHeaderActions(): array
     {
         return [
             $this->change('takeCharge', __('Take charge'))
+                ->icon('heroicon-m-hand-raised')
                 ->visible(fn (): bool => $this->canBeTakenOn())
                 ->action(fn () => $this->run(fn () => app(TakeChargeAction::class)->execute($this->ticket()->id, Operator::current()->id))),
 
             $this->message('reply', __('Reply to customer'), MessageVisibility::Public)
+                ->icon('heroicon-m-paper-airplane')
                 ->color('primary'),
 
             $this->message('note', __('Internal note'), MessageVisibility::Internal)
+                ->icon('heroicon-m-lock-closed')
                 ->color('warning')
                 ->modalDescription(__('The customer never sees internal notes or their files.')),
 
-            $this->change('assign', __('Assign'))
-                ->color('gray')
-                ->fillForm(fn (): array => ['assignee_id' => $this->ticket()->assignee_id, 'department_id' => $this->ticket()->department_id])
-                ->schema([
-                    Select::make('assignee_id')
-                        ->label(__('Assignee'))
-                        ->options(fn (): array => app(OperatorsOfApplication::class)->for($this->ticket()->application)->pluck('name', 'id')->all()),
+            ActionGroup::make([
+                $this->change('assign', __('Assign'))
+                    ->icon('heroicon-m-user-plus')
+                    ->fillForm(fn (): array => ['assignee_id' => $this->ticket()->assignee_id, 'department_id' => $this->ticket()->department_id])
+                    ->schema([
+                        Select::make('assignee_id')
+                            ->label(__('Assignee'))
+                            ->options(fn (): array => app(OperatorsOfApplication::class)->for($this->ticket()->application)->pluck('name', 'id')->all()),
 
-                    Select::make('department_id')
-                        ->label(__('Department'))
-                        ->options(fn (): array => $this->ticket()->application->departments()->pluck('name', 'departments.id')->all()),
-                ])
-                ->action(fn (array $data) => $this->run(fn () => app(AssignTicketAction::class)->execute(
-                    $this->ticket()->id,
-                    Operator::current()->id,
-                    isset($data['assignee_id']) ? (int) $data['assignee_id'] : null,
-                    $data['department_id'] ?? null,
-                ))),
+                        Select::make('department_id')
+                            ->label(__('Department'))
+                            ->options(fn (): array => $this->ticket()->application->departments()->pluck('name', 'departments.id')->all()),
+                    ])
+                    ->action(fn (array $data) => $this->run(fn () => app(AssignTicketAction::class)->execute(
+                        $this->ticket()->id,
+                        Operator::current()->id,
+                        isset($data['assignee_id']) ? (int) $data['assignee_id'] : null,
+                        $data['department_id'] ?? null,
+                    ))),
 
-            $this->change('priority', __('Priority'))
-                ->color('gray')
-                ->schema([
-                    Select::make('priority')
-                        ->label(__('Priority'))
-                        ->required()
-                        ->options(array_combine(
-                            array_column(TicketPriority::cases(), 'value'),
-                            array_map(fn (TicketPriority $priority): string => $priority->label(), TicketPriority::cases()),
-                        )),
-                ])
-                ->action(fn (array $data) => $this->run(fn () => app(ChangeTicketPriorityAction::class)->execute(
-                    $this->ticket()->id,
-                    TicketPriority::from($data['priority']),
-                    Operator::current()->id,
-                ))),
+                $this->change('priority', __('Priority'))
+                    ->icon('heroicon-m-flag')
+                    ->schema([
+                        Select::make('priority')
+                            ->label(__('Priority'))
+                            ->required()
+                            ->options(array_combine(
+                                array_column(TicketPriority::cases(), 'value'),
+                                array_map(fn (TicketPriority $priority): string => $priority->label(), TicketPriority::cases()),
+                            )),
+                    ])
+                    ->action(fn (array $data) => $this->run(fn () => app(ChangeTicketPriorityAction::class)->execute(
+                        $this->ticket()->id,
+                        TicketPriority::from($data['priority']),
+                        Operator::current()->id,
+                    ))),
 
-            $this->change('state', __('Change state'))
+                $this->change('state', __('Change state'))
+                    ->icon('heroicon-m-arrow-path')
+                    ->schema([
+                        Select::make('state')
+                            ->label(__('State'))
+                            ->required()
+                            ->options(fn (): array => collect(app(TicketStateMachine::class)->targetsFrom($this->ticket()->state))
+                                ->mapWithKeys(fn (TicketState $state): array => [$state->value => $state->label()])
+                                ->all()),
+                    ])
+                    ->action(fn (array $data) => $this->run(fn () => app(ChangeTicketStateAction::class)->execute(
+                        $this->ticket()->id,
+                        TicketState::from($data['state']),
+                        Operator::current()->id,
+                    ))),
+            ])
+                ->label(__('Manage'))
+                ->icon('heroicon-m-ellipsis-horizontal')
                 ->color('gray')
-                ->schema([
-                    Select::make('state')
-                        ->label(__('State'))
-                        ->required()
-                        ->options(fn (): array => collect(app(TicketStateMachine::class)->targetsFrom($this->ticket()->state))
-                            ->mapWithKeys(fn (TicketState $state): array => [$state->value => $state->label()])
-                            ->all()),
-                ])
-                ->action(fn (array $data) => $this->run(fn () => app(ChangeTicketStateAction::class)->execute(
-                    $this->ticket()->id,
-                    TicketState::from($data['state']),
-                    Operator::current()->id,
-                ))),
+                ->button(),
         ];
     }
 
-    /** Every change needs the update ability and an open ticket. */
     /** False once the operator already holds it and work has started, and on closed tickets. */
     private function canBeTakenOn(): bool
     {
@@ -123,6 +137,7 @@ final class ViewTicket extends ViewRecord
             && ($ticket->assignee_id !== Operator::current()->id || in_array($ticket->state, [TicketState::New, TicketState::Assigned], true));
     }
 
+    /** Every change needs the update ability and an open ticket. */
     private function change(string $name, string $label): Action
     {
         return Action::make($name)
@@ -134,6 +149,7 @@ final class ViewTicket extends ViewRecord
     private function message(string $name, string $label, MessageVisibility $visibility): Action
     {
         return $this->change($name, $label)
+            ->slideOver()
             ->schema([
                 Textarea::make('body')
                     ->label(__('Message'))

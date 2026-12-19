@@ -13,9 +13,13 @@ use Filament\Actions\ViewAction;
 use Filament\Resources\Resource;
 use App\Filament\Support\Operator;
 use App\Domain\Tickets\Models\Ticket;
+use App\Filament\Support\TicketColors;
+use Filament\Schemas\Components\Group;
+use Filament\Support\Enums\FontWeight;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Schemas\Components\Section;
+use App\Domain\Tickets\Enums\TicketQueue;
 use App\Domain\Tickets\Enums\TicketState;
 use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Database\Eloquent\Builder;
@@ -50,6 +54,25 @@ final class TicketResource extends Resource
         return __('Inbox');
     }
 
+    public static function getNavigationGroup(): string
+    {
+        return __('Support');
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        $user = Operator::current();
+        $tickets = app(OperatorTickets::class);
+        $count = $tickets->inQueue($tickets->for($user), TicketQueue::Unassigned, $user)->count();
+
+        return $count === 0 ? null : (string) $count;
+    }
+
+    public static function getNavigationBadgeTooltip(): string
+    {
+        return __('To assign');
+    }
+
     public static function getModelLabel(): string
     {
         return __('Ticket');
@@ -82,36 +105,30 @@ final class TicketResource extends Resource
                     ->falseColor('gray')
                     ->tooltip(fn (bool $state): string => $state ? __('Unread message') : __('Read')),
 
-                TextColumn::make('reference')
-                    ->label(__('Reference'))
-                    ->searchable(),
-
                 TextColumn::make('subject')
                     ->label(__('Subject'))
-                    ->searchable()
-                    ->limit(60),
-
-                TextColumn::make('application.name')
-                    ->label(__('Product')),
+                    ->description(fn (Ticket $record): string => "{$record->reference}, {$record->category->label}")
+                    ->weight(fn (Ticket $record): FontWeight => $record->getAttribute('unread') ? FontWeight::Bold : FontWeight::Medium)
+                    ->searchable(['subject', 'reference'])
+                    ->limit(70)
+                    ->wrap(),
 
                 TextColumn::make('account.name')
                     ->formatStateUsing(fn (Ticket $record): string => $record->account->displayName())
+                    ->description(fn (Ticket $record): string => $record->application->name)
                     ->label(__('Customer')),
 
                 TextColumn::make('state')
                     ->label(__('State'))
                     ->badge()
+                    ->color(fn (TicketState $state): string => TicketColors::state($state))
                     ->formatStateUsing(fn (TicketState $state): string => $state->label()),
 
                 TextColumn::make('priority')
                     ->label(__('Priority'))
                     ->badge()
                     ->formatStateUsing(fn (TicketPriority $state): string => $state->label())
-                    ->color(fn (TicketPriority $state): string => match ($state) {
-                        TicketPriority::Urgent => 'danger',
-                        TicketPriority::High => 'warning',
-                        default => 'gray',
-                    }),
+                    ->color(fn (TicketPriority $state): string => TicketColors::priority($state)),
 
                 TextColumn::make('assignee.name')
                     ->label(__('Assignee'))
@@ -119,10 +136,14 @@ final class TicketResource extends Resource
 
                 TextColumn::make('last_activity_at')
                     ->label(__('Last activity'))
-                    ->dateTime('d/m/Y H:i')
+                    ->since()
+                    ->dateTimeTooltip('d/m/Y H:i')
                     ->sortable(),
             ])
             ->defaultSort('last_activity_at', 'desc')
+            ->emptyStateHeading(__('Nothing in this queue'))
+            ->emptyStateDescription(__('Try another tab or remove a filter.'))
+            ->emptyStateIcon('heroicon-o-check-circle')
             ->filters([
                 SelectFilter::make('application_id')
                     ->label(__('Product'))
@@ -168,92 +189,95 @@ final class TicketResource extends Resource
             ])
             ->persistFiltersInSession()
             ->persistSearchInSession()
-            ->recordActions([ViewAction::make()]);
+            ->recordUrl(fn (Ticket $record): string => self::getUrl('view', ['record' => $record]))
+            ->recordActions([ViewAction::make()->iconButton()]);
     }
 
     public static function infolist(Schema $schema): Schema
     {
-        return $schema->components([
-            Section::make(__('Ticket'))
-                ->columns(3)
-                ->columnSpanFull()
-                ->schema([
-                    TextEntry::make('reference')
-                        ->label(__('Reference')),
+        return $schema
+            ->columns(['default' => 1, 'lg' => 3])
+            ->components([
+                Group::make([
+                    Section::make(__('Conversation'))
+                        ->schema([
+                            ViewEntry::make('conversation')
+                                ->hiddenLabel()
+                                ->view('tickets.conversation')
+                                ->state(fn (Ticket $record) => $record->messages()->with(['attachments', 'authorIdentity', 'authorAgent'])->orderBy('id')->get()),
+                        ]),
 
-                    TextEntry::make('state')
-                        ->label(__('State'))
-                        ->badge()
-                        ->formatStateUsing(fn (Ticket $record): string => $record->state->label()),
+                    Section::make(__('History'))
+                        ->collapsed()
+                        ->schema([
+                            ViewEntry::make('history')
+                                ->hiddenLabel()
+                                ->view('tickets.history')
+                                ->state(fn (Ticket $record) => $record->events()->orderBy('id')->get()),
+                        ]),
+                ])->columnSpan(['lg' => 2]),
 
-                    TextEntry::make('priority')
-                        ->label(__('Priority'))
-                        ->badge()
-                        ->formatStateUsing(fn (Ticket $record): string => $record->priority->label()),
+                Group::make([
+                    Section::make(__('Ticket'))
+                        ->inlineLabel()
+                        ->schema([
+                            TextEntry::make('state')
+                                ->label(__('State'))
+                                ->badge()
+                                ->color(fn (Ticket $record): string => TicketColors::state($record->state))
+                                ->formatStateUsing(fn (Ticket $record): string => $record->state->label()),
 
-                    TextEntry::make('impact')
-                        ->label(__('Impact'))
-                        ->placeholder('-')
-                        ->formatStateUsing(fn (Ticket $record): string => $record->impact?->label() ?? '-'),
+                            TextEntry::make('priority')
+                                ->label(__('Priority'))
+                                ->badge()
+                                ->color(fn (Ticket $record): string => TicketColors::priority($record->priority))
+                                ->formatStateUsing(fn (Ticket $record): string => $record->priority->label()),
 
-                    TextEntry::make('category.label')
-                        ->label(__('Category')),
+                            TextEntry::make('impact')
+                                ->label(__('Impact'))
+                                ->placeholder('-')
+                                ->formatStateUsing(fn (Ticket $record): string => $record->impact?->label() ?? '-'),
 
-                    TextEntry::make('department.name')
-                        ->label(__('Department'))
-                        ->placeholder(__('Unassigned')),
+                            TextEntry::make('category.label')
+                                ->label(__('Category')),
 
-                    TextEntry::make('assignee.name')
-                        ->label(__('Assignee'))
-                        ->placeholder(__('Unassigned')),
-                ]),
+                            TextEntry::make('department.name')
+                                ->label(__('Department'))
+                                ->placeholder(__('Unassigned')),
 
-            Section::make(__('Customer'))
-                ->columns(3)
-                ->columnSpanFull()
-                ->collapsible()
-                ->schema([
-                    TextEntry::make('account.name')
-                        ->formatStateUsing(fn (Ticket $record): string => $record->account->displayName())
-                        ->label(__('Customer')),
+                            TextEntry::make('assignee.name')
+                                ->label(__('Assignee'))
+                                ->placeholder(__('Unassigned')),
+                        ]),
 
-                    TextEntry::make('requester.name')
-                        ->label(__('Requester')),
+                    Section::make(__('Customer'))
+                        ->inlineLabel()
+                        ->collapsible()
+                        ->schema([
+                            TextEntry::make('account.name')
+                                ->formatStateUsing(fn (Ticket $record): string => $record->account->displayName())
+                                ->label(__('Customer')),
 
-                    TextEntry::make('requester.email')
-                        ->label(__('Email'))
-                        ->placeholder('-'),
+                            TextEntry::make('requester.name')
+                                ->label(__('Requester')),
 
-                    TextEntry::make('application.name')
-                        ->label(__('Product')),
+                            TextEntry::make('requester.email')
+                                ->label(__('Email'))
+                                ->copyable()
+                                ->placeholder('-'),
 
-                    TextEntry::make('installation.external_key')
-                        ->label(__('Installation')),
+                            TextEntry::make('application.name')
+                                ->label(__('Product')),
 
-                    KeyValueEntry::make('diagnostic_context')
-                        ->label(__('Context'))
-                        ->columnSpanFull(),
-                ]),
+                            TextEntry::make('installation.external_key')
+                                ->label(__('Installation')),
 
-            Section::make(__('Conversation'))
-                ->columnSpanFull()
-                ->schema([
-                    ViewEntry::make('conversation')
-                        ->hiddenLabel()
-                        ->view('tickets.conversation')
-                        ->state(fn (Ticket $record) => $record->messages()->with(['attachments', 'authorIdentity', 'authorAgent'])->orderBy('id')->get()),
-                ]),
-
-            Section::make(__('History'))
-                ->columnSpanFull()
-                ->collapsed()
-                ->schema([
-                    ViewEntry::make('history')
-                        ->hiddenLabel()
-                        ->view('tickets.history')
-                        ->state(fn (Ticket $record) => $record->events()->orderBy('id')->get()),
-                ]),
-        ]);
+                            KeyValueEntry::make('diagnostic_context')
+                                ->label(__('Context'))
+                                ->inlineLabel(false),
+                        ]),
+                ])->columnSpan(['lg' => 1]),
+            ]);
     }
 
     public static function getPages(): array

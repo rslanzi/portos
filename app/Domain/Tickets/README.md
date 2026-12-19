@@ -30,7 +30,7 @@ Eventi per gli altri moduli: `TicketOpened`, `CustomerReplied`, `AgentReplied`, 
 
 ## Back office
 
-`TicketResource` (inbox e dettaglio) e `TicketStats` in `app/Filament`. Gli elenchi partono da `OperatorTickets`; `TakeChargeAction` assegna e avvia la lavorazione. Download operatori: `back-office/attachments/{attachment}/download`.
+`TicketResource` (inbox a code `TicketQueue` e dettaglio), `TicketStats` e `NeedsAttention` in `app/Filament`. Gli elenchi partono da `OperatorTickets` (`inQueue`, `needingAction`); `TakeChargeAction` assegna e avvia la lavorazione. Download operatori: `back-office/attachments/{attachment}/download`.
 
 ## Eventi
 

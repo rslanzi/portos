@@ -37,6 +37,11 @@ final class DepartmentResource extends Resource
     #[Override]
     protected static ?int $navigationSort = 5;
 
+    public static function getNavigationGroup(): string
+    {
+        return __('Configuration');
+    }
+
     public static function getModelLabel(): string
     {
         return __('Department');

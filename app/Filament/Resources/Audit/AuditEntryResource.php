@@ -38,6 +38,11 @@ final class AuditEntryResource extends Resource
         return __('Audit');
     }
 
+    public static function getNavigationGroup(): string
+    {
+        return __('Control');
+    }
+
     public static function getModelLabel(): string
     {
         return __('Audit entry');

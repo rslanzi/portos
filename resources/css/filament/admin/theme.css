@@ -1,0 +1,37 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+@source '../../../../resources/views/tickets/**/*';
+
+/* Ink rail: navigation stays dark in both modes, so the white work area stands out. */
+.fi-main-sidebar {
+    --rail: oklch(0.24 0.045 255);
+    background-color: var(--rail);
+}
+
+.fi-main-sidebar .fi-sidebar-header {
+    background-color: var(--rail);
+    box-shadow: none;
+}
+
+.fi-main-sidebar :is(.fi-logo, .fi-sidebar-item-label, .fi-sidebar-item-icon, .fi-sidebar-group-label, .fi-sidebar-group-icon, .fi-sidebar-header .fi-icon-btn) {
+    color: oklch(0.87 0.025 250);
+}
+
+.fi-main-sidebar .fi-sidebar-item-btn:is(:hover, :focus-visible) {
+    background-color: oklch(1 0 0 / 0.08);
+}
+
+.fi-main-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: var(--primary-600);
+}
+
+.fi-main-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn :is(.fi-sidebar-item-label, .fi-sidebar-item-icon) {
+    color: white;
+}
+
+.fi-header-heading {
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}

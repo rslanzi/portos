@@ -8,6 +8,7 @@ Every pull request with a change users, operators or other developers notice add
 
 ### Added
 
+- Back office: named Portos, new look with its own theme; inbox queues with counters (open, mine, to assign, waiting, resolved, all); menu badge for tickets to assign; dashboard counters that open the matching list and a "To handle" table.
 - Operators that belong to an active workspace can sign in to the back office at `/admin`.
 - Data model for workspaces, departments, products, installations, categories, customer accounts and external identities, with demo data (`db:seed`).
 - Per-installation API credentials with scopes, expiry and revocation.
@@ -27,5 +28,7 @@ Every pull request with a change users, operators or other developers notice add
 - Ticket workflow with history; resolved tickets close automatically after seven days without activity. Requires a queue worker and the scheduler.
 
 ### Changed
+
+- Back office: the ticket page shows the conversation beside the details, replies open in a side panel, assignment, priority and state are under "Manage"; the menu is grouped. Resolved tickets no longer count as unassigned. Deploys must run `npm run build`.
 
 - **BREAKING** The application uses MySQL instead of SQLite: update the `DB_*` values in your `.env` from `.env.example`.

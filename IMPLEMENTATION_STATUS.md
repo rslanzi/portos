@@ -13,8 +13,9 @@ Ultimo aggiornamento: 2026-12-18.
 
 ## Limiti noti
 
+- Pilota locale su un gestionale esterno (2026-12-19, branch `feat/support-widget`): apertura, risposta, allegati e isolamento tra tenant provati; non pubblicato né in CI.
 - Gestionale demo e prova da browser solo in locale: esito in `docs/runbook.md`.
-- Il nome mostrato nel back office è `APP_NAME`, in attesa del nome commerciale.
+- Il back office si chiama Portos; il mittente delle email usa ancora `APP_NAME`. Marchio non ancora verificato.
 - Gate di fase 5 non chiuso: rilascio pilota non approvato, checklist in `docs/runbook.md`.
 - CI aggiornata ma non eseguita. Nessuna procedura di deploy automatica.
 - Restore provato solo in locale; backup cifrati non provati. Latenza e 5xx non monitorati.

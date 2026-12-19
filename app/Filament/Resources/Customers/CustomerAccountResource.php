@@ -32,6 +32,11 @@ final class CustomerAccountResource extends Resource
     #[Override]
     protected static ?int $navigationSort = 2;
 
+    public static function getNavigationGroup(): string
+    {
+        return __('Support');
+    }
+
     public static function getModelLabel(): string
     {
         return __('Customer');
