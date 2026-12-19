@@ -10,6 +10,7 @@ use Filament\Widgets\TableWidget;
 use App\Filament\Support\Operator;
 use App\Domain\Tickets\Models\Ticket;
 use App\Filament\Support\TicketColors;
+use App\Filament\Support\DisplayFormat;
 use Filament\Tables\Columns\TextColumn;
 use App\Domain\Tickets\Enums\TicketState;
 use App\Domain\Tickets\Enums\TicketPriority;
@@ -60,7 +61,7 @@ final class NeedsAttention extends TableWidget
                 TextColumn::make('last_activity_at')
                     ->label(__('Last activity'))
                     ->since()
-                    ->dateTimeTooltip('d/m/Y H:i'),
+                    ->dateTimeTooltip(fn (): string => app(DisplayFormat::class)->dateTime()),
             ])
             ->recordUrl(fn (Ticket $record): string => TicketResource::getUrl('view', ['record' => $record]))
             ->paginated([10])

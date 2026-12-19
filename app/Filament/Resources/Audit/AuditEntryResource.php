@@ -12,6 +12,7 @@ use App\Filament\Support\Operator;
 use Filament\Support\Icons\Heroicon;
 use App\Domain\Audit\Enums\AuditAction;
 use App\Domain\Audit\Models\AuditEntry;
+use App\Filament\Support\DisplayFormat;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Database\Eloquent\Builder;
@@ -65,7 +66,7 @@ final class AuditEntryResource extends Resource
             ->columns([
                 TextColumn::make('occurred_at')
                     ->label(__('When'))
-                    ->dateTime('d/m/Y H:i:s'),
+                    ->dateTime(fn (): string => app(DisplayFormat::class)->dateTimeWithSeconds()),
 
                 TextColumn::make('actor_id')
                     ->label(__('Operator'))

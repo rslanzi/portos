@@ -18,7 +18,7 @@ Last updated: 2026-12-19.
 - Phase 5 gate not closed: pilot release not approved, checklist in `docs/runbook.md`.
 - CI updated but never run. No automated deployment.
 - Restore tried only locally; encrypted backups not tried. Latency and 5xx not monitored.
-- No Settings screen, no platform administrator.
+- Settings cover only time zone and date format; no platform administrator. Operators of several workspaces see dates as in the first one they joined.
 - Notifications go to all operators of the product, not only the department; no preference to turn them off.
 - Audit entries and deliveries have no retention limit.
 - SDK: no CI, Rector or coverage; unread counter limited to the 25 most recent tickets; no links to guides.

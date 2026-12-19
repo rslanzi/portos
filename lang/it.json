@@ -166,5 +166,15 @@
     "Sales": "Commerciale",
     "Billing and subscriptions": "Fatturazione/abbonamenti",
     "Training": "Formazione",
-    "Other": "Altro"
+    "Other": "Altro",
+    "Settings": "Impostazioni",
+    "Date and time": "Data e ora",
+    "How the back office shows dates to this workspace. Data stays stored in UTC.": "Come il back office mostra le date a questo workspace. I dati restano salvati in UTC.",
+    "Time zone": "Fuso orario",
+    "Date format": "Formato data",
+    "Save": "Salva",
+    "Workspace settings saved": "Impostazioni workspace salvate",
+    "Day, month, year (31/12/2026)": "Giorno, mese, anno (31/12/2026)",
+    "Month, day, year (12/31/2026)": "Mese, giorno, anno (12/31/2026)",
+    "Year, month, day (2026-12-31)": "Anno, mese, giorno (2026-12-31)"
 }

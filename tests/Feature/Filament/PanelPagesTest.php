@@ -11,7 +11,7 @@ it('renders every back office page for a seeded administrator', function (): voi
     $admin = User::query()->where('email', 'admin@alfa.example.test')->sole();
     $application = Application::query()->whereRelation('workspace', 'slug', 'demo-alfa')->firstOrFail();
 
-    foreach (['/admin', '/admin/tickets', '/admin/customers', '/admin/applications', '/admin/applications/create', "/admin/applications/{$application->id}/edit", '/admin/operators', '/admin/departments'] as $url) {
+    foreach (['/admin', '/admin/tickets', '/admin/customers', '/admin/applications', '/admin/applications/create', "/admin/applications/{$application->id}/edit", '/admin/operators', '/admin/departments', '/admin/settings'] as $url) {
         $this->actingAs($admin)->get($url)->assertOk();
     }
 });

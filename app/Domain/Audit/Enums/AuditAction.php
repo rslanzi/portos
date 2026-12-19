@@ -7,6 +7,7 @@ namespace App\Domain\Audit\Enums;
 enum AuditAction: string
 {
     case SignedIn = 'signed_in';
+    case WorkspaceSettingsSaved = 'workspace_settings_saved';
     case OperatorAdded = 'operator_added';
     case OperatorRoleChanged = 'operator_role_changed';
     case OperatorRemoved = 'operator_removed';
@@ -24,6 +25,7 @@ enum AuditAction: string
     {
         return match ($this) {
             self::SignedIn => __('Signed in'),
+            self::WorkspaceSettingsSaved => __('Workspace settings saved'),
             self::OperatorAdded => __('Operator added'),
             self::OperatorRoleChanged => __('Operator role changed'),
             self::OperatorRemoved => __('Operator removed'),

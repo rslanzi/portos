@@ -8,7 +8,7 @@
                     <span class="font-normal">({{ \App\Domain\Tickets\Enums\TicketState::from($event->metadata['from'])->label() }} → {{ \App\Domain\Tickets\Enums\TicketState::from($event->metadata['to'])->label() }})</span>
                 @endif
             </p>
-            <p class="text-xs text-gray-500 dark:text-gray-400">{{ $event->actor_kind->label() }}, {{ $event->occurred_at->timezone(config('app.display_timezone'))->format('d/m/Y H:i') }}</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400">{{ $event->actor_kind->label() }}, {{ $event->occurred_at->timezone(app(\App\Filament\Support\DisplayFormat::class)->timezone())->format(app(\App\Filament\Support\DisplayFormat::class)->dateTime()) }}</p>
         </li>
     @endforeach
 </ol>

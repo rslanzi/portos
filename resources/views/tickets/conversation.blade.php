@@ -18,7 +18,7 @@
                 <header @class(['flex flex-wrap items-baseline gap-x-2 text-xs text-gray-500 dark:text-gray-400', 'justify-end' => ! $isCustomer])>
                     <span class="text-sm font-semibold text-gray-950 dark:text-white">{{ $author }}</span>
                     <span>{{ $message->author_kind->label() }}</span>
-                    <time datetime="{{ $message->created_at->toIso8601String() }}">{{ $message->created_at->timezone(config('app.display_timezone'))->format('d/m/Y H:i') }}</time>
+                    <time datetime="{{ $message->created_at->toIso8601String() }}">{{ $message->created_at->timezone(app(\App\Filament\Support\DisplayFormat::class)->timezone())->format(app(\App\Filament\Support\DisplayFormat::class)->dateTime()) }}</time>
                 </header>
 
                 <div @class([

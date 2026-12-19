@@ -13,6 +13,7 @@ use Filament\Actions\EditAction;
 use Filament\Actions\CreateAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
+use App\Filament\Support\DisplayFormat;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Illuminate\Database\Eloquent\Model;
@@ -88,7 +89,7 @@ final class InstallationsRelationManager extends RelationManager
                 TextColumn::make('tokens_max_last_used_at')
                     ->label(__('Last use'))
                     ->max('tokens', 'last_used_at')
-                    ->dateTime('d/m/Y H:i')
+                    ->dateTime(fn (): string => app(DisplayFormat::class)->dateTime())
                     ->placeholder('-'),
             ])
             ->headerActions([

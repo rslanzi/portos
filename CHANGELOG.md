@@ -8,6 +8,7 @@ Every pull request with a change users, operators or other developers notice add
 
 ### Added
 
+- Settings page: workspace administrators choose the time zone and date format of the back office.
 - Open source under AGPL-3.0-or-later, with contribution and security policies.
 - Back office: named Portos, new look with its own theme; inbox queues with counters (open, mine, to assign, waiting, resolved, all); menu badge for tickets to assign; dashboard counters that open the matching list and a "To handle" table.
 - Operators that belong to an active workspace can sign in to the back office at `/admin`.

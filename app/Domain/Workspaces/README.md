@@ -23,7 +23,11 @@ Organisations that provide support, with operators, roles and departments. Owns 
 
 ## Back office
 
-`OperatorResource` and `DepartmentResource`, admins only.
+`OperatorResource`, `DepartmentResource` and the `Settings` page, admins only.
+
+## Display settings
+
+`workspaces.settings` holds `timezone` and `date_format` (`DateFormat`), written by `SaveWorkspaceSettingsAction` and read through `WorkspaceDisplaySettings`, with `APP_DISPLAY_TIMEZONE` and day/month/year as defaults.
 
 ## Access
 

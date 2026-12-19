@@ -16,6 +16,7 @@ use App\Domain\Tickets\Models\Ticket;
 use App\Filament\Support\TicketColors;
 use Filament\Schemas\Components\Group;
 use Filament\Support\Enums\FontWeight;
+use App\Filament\Support\DisplayFormat;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Schemas\Components\Section;
@@ -137,7 +138,7 @@ final class TicketResource extends Resource
                 TextColumn::make('last_activity_at')
                     ->label(__('Last activity'))
                     ->since()
-                    ->dateTimeTooltip('d/m/Y H:i')
+                    ->dateTimeTooltip(fn (): string => app(DisplayFormat::class)->dateTime())
                     ->sortable(),
             ])
             ->defaultSort('last_activity_at', 'desc')
