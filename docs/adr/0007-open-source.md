@@ -3,7 +3,7 @@
 - Status: Proposed
 - Date: 2026-12-19
 - Deciders: Riccardo Slanzi
-- Context(s): whole project; support-sdk
+- Context(s): whole project; portos-sdk
 
 ## Context
 
@@ -11,7 +11,7 @@ The product, named Portos, is to become open source with the goal of building a 
 
 ## Decision
 
-The Hub is distributed under AGPL-3.0-or-later, `support-sdk` under MIT. All documentation is written in English. The interface stays translatable, with Italian translations in `lang/it.json`.
+The Hub is distributed under AGPL-3.0-or-later, `portos-sdk` under MIT. All documentation is written in English. The interface stays translatable, with Italian translations in `lang/it.json`.
 
 ## Alternatives considered
 

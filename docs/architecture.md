@@ -1,14 +1,14 @@
 # Architecture
 
-Portos (Support Desk) is a centralised help desk for several SaaS products: a modular Laravel monolith (the **Hub**, this repository) with its own database, a versioned REST API, a back office for operators and workers for asynchronous processing. The SaaS products reach it through the `support-sdk` Composer package, never through the database. Full specification: [development plan](development-plan.md).
+Portos is a centralised help desk for several SaaS products: a modular Laravel monolith (the **Hub**, this repository) with its own database, a versioned REST API, a back office for operators and workers for asynchronous processing. The SaaS products reach it through the `portos-sdk` Composer package, never through the database. Full specification: [development plan](development-plan.md).
 
-> **Status:** phases 1-5 implemented (`Workspaces`, `Applications`, `Customers`, `Tickets`, `Notifications`, `Audit`, back office and `support-sdk`); not released yet; the rest is planned. See [implementation status](../IMPLEMENTATION_STATUS.md). The reasons are in the [ADRs](adr/README.md).
+> **Status:** phases 1-5 implemented (`Workspaces`, `Applications`, `Customers`, `Tickets`, `Notifications`, `Audit`, back office and `portos-sdk`); not released yet; the rest is planned. See [implementation status](../IMPLEMENTATION_STATUS.md). The reasons are in the [ADRs](adr/README.md).
 
 ## System context
 
 ```mermaid
 flowchart LR
-    U[User in the SaaS] --> W["Widget (support-sdk)"]
+    U[User in the SaaS] --> W["Widget (portos-sdk)"]
     W --> S[SaaS backend]
     S -->|"HTTPS, API v1"| H[Hub]
     O[Operator] --> B[Back office]
@@ -105,9 +105,9 @@ Database queue and controlled polling in the MVP: notifications, attachment scan
 | Issue tracker, Sentry (P1/P2) | `Integrations` | to be defined |
 | AI provider (P2) | `Ai` | to be defined |
 
-## support-sdk
+## portos-sdk
 
-Composer package `rslanzi/saas-support-sdk`, in a separate repository ([ADR-0005](adr/0005-support-sdk-separate-repository.md)): HTTP client, user and tenant resolvers, Blade/Livewire components, configuration and tests. It has no ticket database and never exposes the token to the browser. The only tie to the Hub is the API v1 contract.
+Composer package `rslanzi/portos-sdk`, in a separate repository ([ADR-0005](adr/0005-portos-sdk-separate-repository.md)): HTTP client, user and tenant resolvers, Blade/Livewire components, configuration and tests. It has no ticket database and never exposes the token to the browser. The only tie to the Hub is the API v1 contract.
 
 ## Open decisions
 

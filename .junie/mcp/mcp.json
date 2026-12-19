@@ -3,7 +3,7 @@
         "laravel-boost": {
             "command": "/opt/homebrew/Cellar/php/8.6.0/bin/php",
             "args": [
-                "/Users/rslanzi/Code/saas-support/artisan",
+                "/Users/rslanzi/Code/portos/artisan",
                 "boost:mcp"
             ]
         }

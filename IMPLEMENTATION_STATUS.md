@@ -7,7 +7,7 @@ Last updated: 2026-12-19.
 - Phase 1, foundations: workspaces, products, installations, customers, roles, credentials, seeds, operator sign-in.
 - Phase 2, server-side end-to-end tickets: API v1, workflow, messages, events, idempotency, attachments, automatic closing, operator policies.
 - Phase 3, back office: dashboard, inbox, detail, notes, attachments, assignment, configuration, credentials.
-- Phase 4: package `rslanzi/saas-support-sdk` in `../saas-support-sdk` (widget, client, resolvers, guide). Contract checked by hand against the Hub.
+- Phase 4: package `rslanzi/portos-sdk` in `../portos-sdk` (widget, client, resolvers, guide). Contract checked by hand against the Hub.
 - Phase 5: notifications, ClamAV scanning (tried with the EICAR file), MFA, audit, operational commands, CI with MySQL, runbook, database restore tried locally.
 
 ## Known limitations

@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: Support Desk API
+  title: Portos API
   version: '1.0'
   description: |
     Server-to-server API for the SaaS backend: never from the browser.

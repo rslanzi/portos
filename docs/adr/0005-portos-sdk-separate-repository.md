@@ -1,4 +1,4 @@
-# ADR-0005: support-sdk in a separate repository
+# ADR-0005: portos-sdk in a separate repository
 
 - Status: Proposed
 - Date: 2026-12-18
@@ -11,7 +11,7 @@ SaaS products must install widget and client through Composer, with dependencies
 
 ## Decision
 
-The `rslanzi/saas-support-sdk` package lives in a separate repository (next to the Hub), supports Laravel 13 and Livewire 4, and shares no code with the Hub. The only tie is the `docs/openapi.yaml` contract. It has no database: the SaaS acts as a server-side proxy. Test hosts are simulated in the package tests with Testbench.
+The `rslanzi/portos-sdk` package lives in a separate repository (next to the Hub), supports Laravel 13 and Livewire 4, and shares no code with the Hub. The only tie is the `docs/openapi.yaml` contract. It has no database: the SaaS acts as a server-side proxy. Test hosts are simulated in the package tests with Testbench.
 
 ## Alternatives considered
 

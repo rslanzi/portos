@@ -3,7 +3,7 @@
 
 # Project Contexts
 
-Support Desk (product name: Portos): a centralised help desk (the Hub) for several Laravel SaaS products, connected through the `support-sdk` package over a server-to-server API. Specification: `docs/development-plan.md`. Full map: `docs/architecture.md`. This repository holds the Hub; the SDK is not a module of the application.
+Portos: a centralised help desk (the Hub) for several Laravel SaaS products, connected through the `portos-sdk` package over a server-to-server API. Specification: `docs/development-plan.md`. Full map: `docs/architecture.md`. This repository holds the Hub; the SDK is not a module of the application.
 
 ## Bounded contexts
 
@@ -22,7 +22,7 @@ P1/P2, not to be implemented now: `KnowledgeBase`, `Feedback`, `Sla`, `Integrati
 
 ## Glossary
 
-- **Hub**: this application. **SDK**: the `support-sdk` package installed in each SaaS.
+- **Hub**: this application. **SDK**: the `portos-sdk` package installed in each SaaS.
 - **Workspace**: organisation that provides support. It is not the SaaS's customer company.
 - **Application**: SaaS product registered in a workspace.
 - **Installation**: instance/environment of a product, with its own credentials.

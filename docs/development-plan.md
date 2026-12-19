@@ -1,8 +1,8 @@
-# Support Desk — Development plan and specification for AI coding agents
+# Portos — Development plan and specification for AI coding agents
 
 **Version:** 1.0 — initial proposal  
 **Language:** Italian for the interface (translatable); English for documentation, code, APIs, tables and identifiers.  
-**Working name:** Support Desk (product name: Portos).
+**Product name:** Portos.
 
 ## 0. Instructions for the AI receiving this document
 
@@ -37,15 +37,15 @@ Non-goals for the MVP: live chat, migration of existing tickets, replacing CRM/E
 
 Two separately versioned projects (or initially a monorepo with clear boundaries and separate package publishing):
 
-- **support-desk:** independent Laravel application, own database, versioned REST API, operator back office, workers for email/notifications.
-- **support-sdk:** Composer package installed in each SaaS. Contains HTTP client, configuration, identity resolvers, Blade/Livewire components, templates and tests.
+- **portos:** independent Laravel application, own database, versioned REST API, operator back office, workers for email/notifications.
+- **portos-sdk:** Composer package installed in each SaaS. Contains HTTP client, configuration, identity resolvers, Blade/Livewire components, templates and tests.
 - **Existing SaaS:** keep their own authentication, database, authorisation and tenancy. They never access the help desk database directly.
 
 ```mermaid
 flowchart LR
   U[User in the SaaS] --> W[Blade and Livewire widget]
   W --> S[SaaS backend + Support SDK]
-  S -->|HTTPS API v1| H[Laravel Support Desk]
+  S -->|HTTPS API v1| H[Portos]
   O[Operator] --> B[Back office]
   B --> H
   H --> D[(Central database)]
@@ -68,7 +68,7 @@ Identity & Tenancy; Applications & Installations; Tickets; Conversations & Attac
 
 Example layout (adapt to the repository style):
 ```text
-support-desk/
+portos/
   app/
     Domain/
       Identity/
@@ -86,7 +86,7 @@ support-desk/
   tests/Feature/
   tests/Unit/
   docs/
-support-sdk/
+portos-sdk/
   src/
     SupportServiceProvider.php
     Contracts/
@@ -296,7 +296,7 @@ IDs and values are illustrative. Define explicit resources: do not serialise Elo
 - Attachments: temporary upload with expiry, limit and context binding; consumed once in the message transaction; orphan files cleaned up. Accept no arbitrary paths/URLs. Download links short-lived, scope and visibility checked.
 - Keep docs/openapi.yaml with schemas, authentication, examples, errors, pagination and versioning; SDK/Hub contract tests.
 
-## 7. support-sdk package
+## 7. portos-sdk package
 
 The package holds no parallel ticket database. The SaaS is the server-side proxy to the central service.
 
@@ -333,7 +333,7 @@ return [
 ```
 application_id and installation_id are verification settings, not authoritative sources of API scope. Example final installation (after the package is published, commands not yet available):
 ```bash
-composer require yourcompany/support-sdk
+composer require yourcompany/portos-sdk
 php artisan vendor:publish --tag=support-config
 ```
 ```blade

@@ -37,7 +37,7 @@ final class CheckHealthCommand extends Command
             return self::SUCCESS;
         }
 
-        Log::critical('Support Desk health check failed', $problems);
+        Log::critical('Portos health check failed', $problems);
 
         foreach ($problems as $check => $count) {
             $this->error("{$check}: {$count}");
