@@ -39,9 +39,9 @@ flowchart LR
 
 A product, a customer and a user never see each other's data.
 
-For Laravel applications the `portos-sdk` package provides the widget and the client. Applications built with anything else can use the [REST API](docs/openapi.yaml) from their backend.
+For Laravel applications the [`portos-sdk`](https://github.com/rslanzi/portos-sdk) package provides the widget and the client. Applications built with anything else can use the [REST API](docs/openapi.yaml) from their backend.
 
-> The `portos-sdk` package is not published yet.
+Install it with `composer require rslanzi/portos-sdk`.
 
 ## Features
 
