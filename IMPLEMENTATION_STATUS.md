@@ -21,7 +21,7 @@ Last updated: 2026-12-20.
 - Settings cover only time zone and date format; no platform administrator. Operators of several workspaces see dates as in the first one they joined.
 - Notifications go to all operators of the product, not only the department; no preference to turn them off.
 - Audit entries and deliveries have no retention limit.
-- SDK: `v0.1.0` on Packagist; CI workflow added but never run (GitHub Actions blocked by account billing); no Rector or coverage; unread counter limited to the 25 most recent tickets; no links to guides.
+- SDK: `v0.1.1` on Packagist, CI green; no Rector or coverage; unread counter limited to the 25 most recent tickets; no links to guides.
 - List inbox and separate detail page, not the two-pane inbox of the plan.
 - Categories and installations are managed inside the product, with no menu entry of their own.
 - Removing an operator leaves their tickets assigned to them.
@@ -34,4 +34,4 @@ Last updated: 2026-12-20.
 
 ## Decisions
 
-See [docs/adr](docs/adr/README.md). ADR-0003 and later, except accepted ones, await acceptance.
+See [docs/adr](docs/adr/README.md). All are accepted.

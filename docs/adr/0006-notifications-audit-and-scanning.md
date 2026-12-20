@@ -1,13 +1,13 @@
 # ADR-0006: Event-driven notifications, cross-cutting audit, second factor and attachment scanning
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-18
 - Deciders: Riccardo Slanzi
 - Context(s): Notifications, Audit, Tickets, Workspaces
 
 ## Context
 
-Phase 5 requires email, a log of sensitive actions, MFA and anti-malware checks before the system goes to production.
+The system requires requires email, a log of sensitive actions, MFA and anti-malware checks before the system goes to production.
 
 ## Decision
 
