@@ -1,6 +1,6 @@
 # ADR-0005: portos-sdk in a separate repository
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-18
 - Deciders: Riccardo Slanzi
 - Context(s): no Hub module; API v1 contract
