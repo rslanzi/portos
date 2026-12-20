@@ -1,6 +1,6 @@
 # ADR-0007: Portos as open source
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-19
 - Deciders: Riccardo Slanzi
 - Context(s): whole project; portos-sdk
